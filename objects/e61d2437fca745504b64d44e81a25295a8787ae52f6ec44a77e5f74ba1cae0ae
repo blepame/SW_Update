@@ -1,0 +1,336 @@
+//! Designer code: the character follows one continuous recorded take. Needed only where the character is drawn.
+//! Times of the take are frames of its 60 Hz master.
+class SW_BladePose
+{
+	static const float TAKE_START = 242;
+	static const float TAKE_END = 668;
+	protected static const float LOOP_START = 246;
+	protected static const float LOOP_END = 666;
+	protected static const int ROW = 27;		//!< 26 bones and the hips offset
+	protected static const int RELATIVE = 14;	//!< hips, legs and spine are turned on top of the animation of the game
+	protected static const int LEGS = 7;		//!< the first of them, only on the spot
+	protected static const int WRIST = 19;
+	protected static const int LEFT_ARM = 20;
+	protected static const int FINGERS = 26;
+	protected static const int LEFT_FINGERS = 46;
+	protected static const int REACH = 7;		//!< frames before the contact where a guard begins
+	//! Frames where the blade meets a shot.
+	protected static const ref array<int> MARKS = {277, 296, 315, 331, 350, 381, 393, 405, 415, 423, 432, 441, 450, 459, 470, 495, 510, 522, 534, 549, 562, 574, 585, 594, 603, 612, 621, 631};
+
+	//! The same data for every blade, read once.
+	protected static ref array<string> s_aNames;
+	protected static ref array<vector> s_aRows;
+	protected static ref array<vector> s_aFingers;
+	protected static ref array<vector> s_aRoots;
+	protected static ref array<vector> s_aAxes;
+
+	protected ref array<TNodeId> m_aBones = {};
+	protected TNodeId m_ForeArm;
+	protected int m_iStrokes;
+	protected int m_iCurrent = -1;
+	protected float m_fQuiet = 10;
+	protected float m_fRest = 1;
+	protected float m_fCursor = TAKE_START;
+	protected float m_fSpeed = 60;
+	protected float m_fEngaged;		//!< how much of the take is shown, 0..1
+	protected bool m_bPlayed;		//!< the training moves the take itself
+
+	bool Init(IEntity owner)
+	{
+		Animation rig = owner.GetAnimation();
+		if (!rig)
+			return false;
+
+		if (!s_aRows)
+			SW_BladeSamples.Read(s_aNames, s_aRows, s_aFingers, s_aRoots, s_aAxes);
+
+		vector matrix[4];
+		foreach (string name : s_aNames)
+		{
+			TNodeId bone = rig.GetBoneIndex(name);
+			if (!rig.GetBoneLocalMatrix(bone, matrix))
+				return false;
+
+			m_aBones.Insert(bone);
+		}
+
+		m_ForeArm = rig.GetBoneIndex("RightForeArmTwist");
+		return true;
+	}
+
+	void Clear(IEntity owner)
+	{
+		if (!owner || !owner.GetAnimation())
+			return;
+
+		vector identity[4];
+		Math3D.MatrixIdentity4(identity);
+		foreach (TNodeId bone : m_aBones)
+			owner.GetAnimation().SetBoneMatrix(owner, bone, identity);
+	}
+
+	//! The blade went out or the training is over.
+	void Relax()
+	{
+		m_fQuiet = 10;
+		m_bPlayed = false;
+	}
+
+	bool IsEngaged()
+	{
+		return m_fEngaged > 0.08;
+	}
+
+	static int GuardCount()
+	{
+		return MARKS.Count();
+	}
+
+	static int GuardFrame(int index)
+	{
+		return MARKS[index];
+	}
+
+	//! A point on the blade in the middle of the given guard, relative to the feet.
+	static vector GuardPoint(int index, float along)
+	{
+		return s_aRoots[index] + s_aAxes[index] * along;
+	}
+
+	//! Shows the given frame of the take, used by the training.
+	void Play(float frame)
+	{
+		m_bPlayed = true;
+		m_fCursor = Math.Clamp(frame, TAKE_START, TAKE_END);
+		m_fEngaged = Math.Clamp(Math.Min((frame - TAKE_START) / 24, (TAKE_END - frame) / 22), 0, 1);
+	}
+
+	//! A real shot: the first one picks the closest guard, the next ones keep the take going.
+	void Strike(vector offset, vector side, float interval)
+	{
+		if (m_bPlayed)
+			return;
+
+		if ((m_fQuiet > 0.48 || interval > 0.55) && !IsEngaged())
+		{
+			vector mark = Vector(vector.Dot(offset, side), 1.24 + offset[1], 0);
+			float best = 999;
+			int next = 0;
+			foreach (int i, vector axis : s_aAxes)
+			{
+				// 15-20 and 27 are too deep inside a longer move to begin with.
+				if (i == m_iCurrent || (i >= 15 && i <= 20) || i == 27)
+					continue;
+
+				vector d = mark - s_aRoots[i];
+				d[2] = 0;
+				vector flat = axis;
+				flat[2] = 0;
+				float t = Math.Clamp(vector.Dot(d, flat) / Math.Max(0.001, flat.LengthSq()), 0.14, 0.85);
+				float cost = (d - flat * t).Length() + 0.08 * Math.Sin(m_iStrokes * 1.28 + i * 1.73);
+				if (cost < best)
+				{
+					best = cost;
+					next = i;
+				}
+			}
+
+			m_iCurrent = next;
+			m_fCursor = MARKS[next] - REACH;
+		}
+
+		m_fQuiet = 0;
+		m_iStrokes++;
+		m_fSpeed = Math.Clamp(14 / Math.Max(interval, 0.1), 55, 103);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected float Ease(float t)
+	{
+		t = Math.Clamp(t, 0, 1);
+		return t * t * (3 - 2 * t);
+	}
+
+	protected void ReadQ(vector v, out float q[4])
+	{
+		q[0] = v[0];
+		q[1] = v[1];
+		q[2] = v[2];
+		q[3] = Math.Sqrt(Math.Max(0, 1 - v.LengthSq()));
+	}
+
+	protected void Mix(float a[4], float b[4], float f, out float q[4])
+	{
+		float h = f;
+		if (Math3D.QuatDot(a, b) < 0)
+			h = -f;
+
+		for (int i = 0; i < 4; i++)
+			q[i] = (1 - f) * a[i] + h * b[i];
+
+		Math3D.QuatNormalize(q);
+	}
+
+	//! Raises only the wrist if a low cut would drive the tip through level ground.
+	protected void FloorLimit(Animation rig, vector base[4], inout vector rot[3])
+	{
+		vector parent[4], grip[4];
+		rig.GetBoneMatrix(m_ForeArm, parent);
+		SW_BladeSamples.Grip(grip);
+		vector reach = grip[3] + grip[1] * (0.133 + 0.94);
+		vector a = reach.Normalized();
+		vector localDir = rot[0] * a[0] + rot[1] * a[1] + rot[2] * a[2];
+		vector dir = parent[0] * localDir[0] + parent[1] * localDir[1] + parent[2] * localDir[2];
+		vector wrist = base[3].Multiply4(parent);
+		float minSlope = Math.Clamp((0.19 - wrist[1]) / reach.Length(), -0.95, 0.4);
+		if (dir[1] >= minSlope)
+			return;
+
+		dir[1] = 0;
+		if (dir.LengthSq() < 0.001)
+			dir = "0 0 1";
+
+		dir = dir.Normalized() * Math.Sqrt(1 - minSlope * minSlope);
+		dir[1] = minSlope;
+		vector t = Vector(vector.Dot(parent[0], dir), vector.Dot(parent[1], dir), vector.Dot(parent[2], dir));
+		vector b = Vector(vector.Dot(rot[0], t), vector.Dot(rot[1], t), vector.Dot(rot[2], t));
+		vector axis = a * b;
+		float fix[4];
+		fix[0] = axis[0];
+		fix[1] = axis[1];
+		fix[2] = axis[2];
+		fix[3] = 1 + vector.Dot(a, b);
+		Math3D.QuatNormalize(fix);
+		vector adjust[3], result[3];
+		Math3D.QuatToMatrix(fix, adjust);
+		Math3D.MatrixMultiply3(rot, adjust, result);
+		rot[0] = result[0];
+		rot[1] = result[1];
+		rot[2] = result[2];
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \param[in] still standing on the spot, not crouched
+	//! \param[in] power how far the blade is out, 0..1
+	void Apply(IEntity owner, float dt, bool still, float power)
+	{
+		Animation rig = owner.GetAnimation();
+		if (!rig)
+			return;
+
+		float stand = 0;
+		if (still)
+			stand = 1;
+
+		m_fRest += Math.Clamp(stand - m_fRest, -dt * 6, dt * 5);
+		float planted = Ease(m_fRest);
+		m_fQuiet += dt;
+		if (!m_bPlayed)
+		{
+			float goal = 0;
+			if (m_fQuiet < 0.22 && power > 0.01)
+				goal = 1;
+
+			m_fEngaged += Math.Clamp(goal - m_fEngaged, -dt * 3.65, dt * 11);
+			if (m_fEngaged > 0)
+			{
+				m_fCursor += dt * m_fSpeed;
+				if (m_fCursor > LOOP_END)
+					m_fCursor += LOOP_START - LOOP_END;
+			}
+		}
+
+		float attack = Ease(m_fEngaged);
+		// The free hand joins only in the two-handed part of the take.
+		float two = Ease((m_fCursor - 463) / 30) * Ease((582 - m_fCursor) / 19);
+		float frame = Math.Clamp((m_fCursor - TAKE_START) * 0.5, 0, 212.999);
+		int row = Math.Floor(frame);
+		float part = frame - row;
+		int start = (row + 2) * ROW;
+		vector identity[4];
+		Math3D.MatrixIdentity4(identity);
+		foreach (int i, TNodeId id : m_aBones)
+		{
+			bool relative = i < RELATIVE;
+			bool finger = i >= FINGERS;
+			bool left = (i >= LEFT_ARM && i < FINGERS) || i >= LEFT_FINGERS;
+			if ((relative && attack == 0) || (left && (two <= 0 || attack == 0)))
+			{
+				rig.SetBoneMatrix(owner, id, identity);
+				continue;
+			}
+
+			vector base[4], cur[3], rot[3], matrix[4];
+			if (!rig.GetBoneLocalMatrix(id, base))
+				continue;
+
+			float target[4], live[4], q[4];
+			if (finger)
+			{
+				ReadQ(s_aFingers[i - FINGERS], target);
+			}
+			else
+			{
+				float a[4], b[4];
+				ReadQ(s_aRows[start + i], a);
+				ReadQ(s_aRows[start + i + ROW], b);
+				Mix(a, b, part, target);
+			}
+
+			matrix[3] = vector.Zero;
+			if (relative)
+			{
+				float amount = attack * (0.62 + 0.38 * planted);
+				if (i < LEGS)
+					amount = attack * planted;
+
+				ReadQ(vector.Zero, live);
+				Mix(live, target, amount, q);
+				if (i == 0)
+				{
+					vector from = s_aRows[start + ROW - 1];
+					vector to = s_aRows[start + ROW * 2 - 1];
+					matrix[3] = (from + (to - from) * part) * amount;
+				}
+
+				Math3D.QuatToMatrix(q, rot);
+			}
+			else
+			{
+				cur[0] = base[0];
+				cur[1] = base[1];
+				cur[2] = base[2];
+				Math3D.MatrixToQuat(cur, live);
+				if (left)
+				{
+					Mix(live, target, attack * two, q);
+				}
+				else if (finger)
+				{
+					Math3D.QuatCopy(target, q);
+				}
+				else
+				{
+					// The right arm carries the hilt the same way whether the blade is lit or not.
+					float carry[4], idle[4], run[4];
+					ReadQ(s_aRows[i], idle);
+					ReadQ(s_aRows[ROW + i], run);
+					Mix(run, idle, planted, carry);
+					Mix(carry, target, attack, q);
+				}
+
+				vector full[3];
+				Math3D.QuatToMatrix(q, full);
+				if (i == WRIST)
+					FloorLimit(rig, base, full);
+
+				Math3D.MatrixInvMultiply3(cur, full, rot);
+			}
+
+			matrix[0] = rot[0];
+			matrix[1] = rot[1];
+			matrix[2] = rot[2];
+			rig.SetBoneMatrix(owner, id, matrix);
+		}
+	}
+}

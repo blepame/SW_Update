@@ -5,11 +5,16 @@ class SW_BladeSound
 	protected static const float HUM_RETRY = 0.5;
 	protected static const float SWING_PAUSE = 0.115;
 	protected static const int MAX_HITS = 4;
+	//! The training shots sound like our blaster.
+	protected static const ResourceName SHOT_PROJECT = "{64BA1EC5CB836D07}Sounds/SW_E11/SW_E11_Shot.acp";
+	protected static const float SHOT_PAUSE = 0.027;
 
 	protected AudioHandle m_Hum = AudioHandle.Invalid;
 	protected AudioHandle m_Switch = AudioHandle.Invalid;
 	protected AudioHandle m_Swing = AudioHandle.Invalid;
 	protected ref array<AudioHandle> m_aHits = {};
+	protected ref array<AudioHandle> m_aShots = {};
+	protected float m_fShotPause;
 	protected float m_fSwingPause;
 	protected float m_fHumPause;
 	protected bool m_bReady = true;
@@ -35,7 +40,11 @@ class SW_BladeSound
 		foreach (AudioHandle hit : m_aHits)
 			Fade(hit, 0.04);
 
+		foreach (AudioHandle shot : m_aShots)
+			Fade(shot, 0.025);
+
 		m_aHits.Clear();
+		m_aShots.Clear();
 		m_Hum = AudioHandle.Invalid;
 		m_Switch = AudioHandle.Invalid;
 		m_Swing = AudioHandle.Invalid;
@@ -68,6 +77,7 @@ class SW_BladeSound
 
 		m_fSwingPause -= dt;
 		m_fHumPause -= dt;
+		m_fShotPause -= dt;
 		if (IsPlaying(m_Hum))
 		{
 			AudioSystem.SetSoundTransformation(m_Hum, place);
@@ -79,6 +89,10 @@ class SW_BladeSound
 		}
 
 		if (speed < 1.6 || turned)
+			m_bReady = true;
+
+		// One long fast move whistles again.
+		if (speed > 6.8 && m_fSwingPause < -0.095)
 			m_bReady = true;
 
 		if (!m_bReady || speed <= 2.5 || m_fSwingPause > 0)
@@ -102,5 +116,21 @@ class SW_BladeSound
 		}
 
 		m_aHits.Insert(AudioSystem.PlayEvent(PROJECT, "SOUND_BLADE_HIT", place));
+	}
+
+	//! A training shot is fired.
+	void Shot(vector place[4])
+	{
+		if (!m_bOn || m_fShotPause > 0)
+			return;
+
+		m_fShotPause = SHOT_PAUSE;
+		if (m_aShots.Count() >= MAX_HITS)
+		{
+			Fade(m_aShots[0], 0.012);
+			m_aShots.RemoveOrdered(0);
+		}
+
+		m_aShots.Insert(AudioSystem.PlayEvent(SHOT_PROJECT, "SOUND_SHOT", place));
 	}
 }

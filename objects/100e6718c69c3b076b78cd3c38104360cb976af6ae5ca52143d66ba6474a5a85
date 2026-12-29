@@ -5,15 +5,13 @@ enum SW_EBladeState
 	ON		//!< the blade is lit
 }
 
-//! A flying line or spark, only a picture.
+//! A flying line, only a picture.
 class SW_BladeStreak
 {
 	IEntity m_Model;
 	vector m_vPosition;
 	vector m_vVelocity;
 	float m_fTime;
-	float m_fLife;		//!< only for sparks
-	float m_fSize;		//!< only for sparks: they fall, slow down and shrink
 	bool m_bIncoming;
 }
 
@@ -24,20 +22,27 @@ class SW_Blade
 	protected static const ResourceName HILT = "{A57ABC00FF000001}Assets/Arc/ArcHilt.xob";
 	protected static const ResourceName BEAM = "{A57ABC00FF000002}Assets/Arc/ArcBlade.xob";
 	protected static const ResourceName RAY = "{A57ABC00FF000003}Assets/Arc/ArcShot.xob";
-	protected static const ResourceName STAR = "{A57ABC00FF000004}Assets/Arc/ArcStar.xob";
+	//! Particles of the game: the burst of a hit, a smaller one for hits in a row, and electric sparks.
+	protected static const ResourceName BURST = "{572664FFBB4EC40E}Particles/Enviroment/Hit_metal_enter_01.ptc";
+	protected static const ResourceName BURST_SMALL = "{5406FD2B633B0F62}Particles/Enviroment/Hit_metal_enter_small_01.ptc";
+	protected static const ResourceName ELECTRIC = "{E454B3B05B8A3A90}Particles/Props/Sparks_Electric_Medium.ptc";
 	//! What a stopped bullet turns into: a real round, so it can hurt.
 	protected static const ResourceName RETURN_ROUND = "{02FAFC5462957DA7}Prefabs/Weapons/SW_Ammo_E11.et";
 	protected static const float RETURN_SPEED = 0.6;
 	protected static const int MAX_STREAKS = 128;
-	protected static const int MAX_SPARKS = 100;
-	protected static const int SPARKS = 16;
+	protected static const float BURST_PAUSE = 0.022;
+	protected static const float BURST_ROW = 0.082;
+	protected static const float ELECTRIC_TIME = 0.055;
 	protected static const float FLASH_TIME = 0.055;
 	//! Some hit zones report the same bullet again a tick later.
 	protected static const float REPEAT_TIME = 0.044;
 	//! The character counts as moving for so long after the last movement: positions of other players do not change every frame.
 	protected static const float STOP_TIME = 0.1;
-	//! Guards of the training shots, single shots first and a dense burst at the end.
-	protected static const ref array<int> DRILL = {0, 32, 16, 18, 21, 11, 1, 29, 10, 19, 4, 3, 25, 6, 27, 14, 28, 7, 9, 31, 2, 20, 15, 33, 8, 35, 5, 26, 24, 13, 22, 12, 17, 23, 30, 34, 11, 6, 25, 0, 20, 4, 9, 35, 15, 1};
+	//! The training shows the whole take twice: single shots, then a faster pass with groups.
+	protected static const float DRILL_FIRST = 0.8;
+	protected static const float DRILL_SECOND = 8;
+	protected static const float DRILL_SWITCH = 7.41;
+	protected static const float DRILL_LENGTH = 13.45;
 
 	protected static ref array<ref SW_Blade> s_aAll = {};
 
@@ -74,11 +79,13 @@ class SW_Blade
 	protected float m_fWeight;
 	protected LightEntity m_Flash;
 	protected float m_fFlash;
+	protected ParticleEffectEntity m_Sparks;
+	protected float m_fSparks;
+	protected float m_fLastBurst = -1;
 	protected float m_fMoved = -10;
 	protected float m_fLastStrike = -10;
 	protected bool m_bDrill;
 	protected float m_fDrillTime;
-	protected int m_iDrillGuard;	//!< next guard to begin
 	protected int m_iDrillTarget;	//!< next guard to shoot at
 	protected int m_iDrillShot;		//!< shot inside the group
 	protected int m_iDrillShots;
@@ -184,6 +191,7 @@ class SW_Blade
 		delete m_Beam;
 		delete m_Light;
 		delete m_Flash;
+		StopSparks();
 		foreach (SW_BladeStreak streak : m_aStreaks)
 			delete streak.m_Model;
 
@@ -205,7 +213,11 @@ class SW_Blade
 			return;
 
 		if (!on)
+		{
 			m_Pose.Relax();
+			StopSparks();
+			m_fLastStrike = -10;
+		}
 
 		vector place[4];
 		m_Owner.GetWorldTransform(place);
@@ -253,6 +265,7 @@ class SW_Blade
 
 		UpdateModel(rig, body, dt);
 		UpdateFlash(dt);
+		UpdateSparks(dt);
 		UpdateStreaks(dt);
 	}
 
@@ -373,12 +386,8 @@ class SW_Blade
 		if (!m_bVisible || !m_bOn)
 			return;
 
-		m_Guard.Contact(0.130);
 		if (!training)
-		{
 			m_Pose.Strike(point - m_vCenter, m_vSide, m_fClock - m_fLastStrike);
-			m_Guard.Contact(m_Pose.GetContactTime() + 0.063);
-		}
 
 		m_fLastStrike = m_fClock;
 		vector place[4];
@@ -394,12 +403,12 @@ class SW_Blade
 		AddSparks(contact, bounce);
 		m_fFlash = FLASH_TIME;
 		if (!m_Flash)
-			m_Flash = LightEntity.CreateLight(LightType.POINT, LightFlags.DIFFUSE_ONLY, 0.88, Color.FromRGBA(255, 164, 65, 255), 7, contact);
+			m_Flash = LightEntity.CreateLight(LightType.POINT, LightFlags.DIFFUSE_ONLY, 1.16, Color.FromRGBA(255, 192, 112, 255), 7.6, contact);
 
 		if (m_Flash)
 		{
 			m_Flash.SetOrigin(contact);
-			m_Flash.SetColor(Color.FromRGBA(255, 164, 65, 255), 7);
+			m_Flash.SetColor(Color.FromRGBA(255, 192, 112, 255), 7.6);
 		}
 	}
 
@@ -422,28 +431,70 @@ class SW_Blade
 		shot.m_Model.Update();
 	}
 
-	//! Evenly in all directions, a bit more along the bounced shot.
 	protected void AddSparks(vector contact, vector bounce)
 	{
-		float start = Math.RandomFloat(0, Math.PI2);
-		for (int i = 0; i < SPARKS && m_aStreaks.Count() < MAX_SPARKS; i++)
-		{
-			float y = 1 - (i + 0.5) * 2 / SPARKS;
-			float radius = Math.Sqrt(1 - y * y);
-			float angle = start + i * 2.39996;
-			vector spray = Vector(radius * Math.Cos(angle), y + 0.17, radius * Math.Sin(angle)) + bounce * 0.28;
-			float speed = Math.RandomFloat(1.7, 3.7);
-			float life = Math.RandomFloat(0.078, 0.13);
-			float size = Math.RandomFloat(0.63, 1.32);
-			if (i % 3 == 0)
-			{
-				speed = Math.RandomFloat(4.0, 6.6);
-				life = Math.RandomFloat(0.145, 0.20);
-				size *= 1.32;
-			}
+		float pause = m_fClock - m_fLastBurst;
+		if (pause <= BURST_PAUSE)
+			return;
 
-			AddStreak(STAR, contact, spray.Normalized() * speed, life, false, size);
+		ParticleEffectEntitySpawnParams params = new ParticleEffectEntitySpawnParams();
+		params.TargetWorld = m_Owner.GetWorld();
+		params.TransformMode = ETransformMode.WORLD;
+		params.DeleteWhenStopped = true;
+		Math3D.MatrixIdentity4(params.Transform);
+		vector spray = (bounce + m_vSide * Math.RandomFloat(-0.75, 0.75) + Vector(0, 0.14, 0)).Normalized();
+		vector across = vector.Up * spray;
+		if (across.LengthSq() > 0.0001)
+		{
+			params.Transform[0] = across.Normalized();
+			params.Transform[1] = spray * params.Transform[0];
+			params.Transform[2] = spray;
 		}
+
+		params.Transform[3] = contact;
+		ResourceName burst = BURST;
+		if (pause < BURST_ROW)
+			burst = BURST_SMALL;
+
+		RemoveDust(ParticleEffectEntity.SpawnParticleEffect(burst, params));
+		if (!m_Sparks && pause >= BURST_ROW)
+		{
+			m_Sparks = ParticleEffectEntity.SpawnParticleEffect(ELECTRIC, params);
+			m_fSparks = ELECTRIC_TIME;
+		}
+
+		m_fLastBurst = m_fClock;
+	}
+
+	//! The effect is made for a bullet hitting metal: its dust would hide the blade after a few hits.
+	protected void RemoveDust(ParticleEffectEntity effect)
+	{
+		if (!effect || !effect.GetParticles())
+			return;
+
+		array<string> names = {};
+		effect.GetParticles().GetEmitterNames(names);
+		foreach (int i, string name : names)
+		{
+			if (!name.StartsWith("spark"))
+				effect.GetParticles().MultParam(i, EmitterParam.BIRTH_RATE, 0);
+		}
+	}
+
+	//! The effect of the game sparks for much longer than one hit needs.
+	protected void UpdateSparks(float dt)
+	{
+		m_fSparks -= dt;
+		if (m_fSparks <= 0)
+			StopSparks();
+	}
+
+	protected void StopSparks()
+	{
+		if (m_Sparks)
+			m_Sparks.StopEmission();
+
+		m_Sparks = null;
 	}
 
 	protected void UpdateFlash(float dt)
@@ -455,60 +506,30 @@ class SW_Blade
 		if (m_fFlash <= 0)
 			delete m_Flash;
 		else
-			m_Flash.SetColor(Color.FromRGBA(255, 164, 65, 255), 7 + 2 * Math.Log2(m_fFlash / FLASH_TIME));
+			m_Flash.SetColor(Color.FromRGBA(255, 192, 112, 255), 7.6 + 2 * Math.Log2(m_fFlash / FLASH_TIME));
 	}
 
 	//! Training shots, nothing real is fired.
 	void StartDrill()
 	{
-		if (!m_bVisible || !m_bOn || m_bDrill)
+		if (!m_bVisible || !m_bOn || m_bDrill || m_Pose.IsEngaged())
 			return;
 
 		m_bDrill = true;
 		m_fDrillTime = 0;
-		m_iDrillGuard = 0;
 		m_iDrillTarget = 0;
 		m_iDrillShot = 0;
 		m_iDrillShots = 0;
 	}
 
-	//! Second of the training when the given guard meets its shot.
+	//! Second of the training when the blade meets the given shot or group.
 	protected float DrillTime(int i)
 	{
-		if (i < 4)
-			return 0.55 + i * 0.82;
+		int count = SW_BladePose.GuardCount();
+		if (i < count)
+			return DRILL_FIRST + (SW_BladePose.GuardFrame(i) - SW_BladePose.GuardFrame(0)) / 60.0;
 
-		if (i < 10)
-			return 3.82 + (i - 4) * 0.20;
-
-		if (i < 16)
-			return 5.42 + (i - 10) * 0.165;
-
-		if (i < 26)
-			return 6.86 + (i - 16) * 0.15;
-
-		return 8.76 + (i - 26) * 0.144;
-	}
-
-	//! How long before that the move begins.
-	protected float DrillLead(int i)
-	{
-		if (i < 4)
-			return 0.202;
-
-		if (i == 4 || i == 10 || i == 16 || i == 26)
-			return 0.161;
-
-		if (i < 10)
-			return 0.139;
-
-		if (i < 16)
-			return 0.115;
-
-		if (i < 26)
-			return 0.107;
-
-		return 0.099;
+		return DRILL_SECOND + (SW_BladePose.GuardFrame(i - count) - SW_BladePose.GuardFrame(0)) / 75.0;
 	}
 
 	protected void UpdateDrill(float dt)
@@ -517,39 +538,38 @@ class SW_Blade
 			return;
 
 		m_fDrillTime += dt;
-		if (m_iDrillGuard < DRILL.Count())
+		if (m_fDrillTime >= DRILL_LENGTH)
 		{
-			float remain = DrillTime(m_iDrillGuard) - m_fDrillTime;
-			if (remain <= DrillLead(m_iDrillGuard))
-			{
-				m_Pose.Begin(DRILL[m_iDrillGuard], Math.Max(0.055, remain + dt));
-				m_Guard.Contact(remain + dt + 0.11);
-				m_iDrillGuard++;
-			}
+			m_bDrill = false;
+			m_Pose.Relax();
+			return;
 		}
 
-		while (m_iDrillTarget < DRILL.Count())
+		float frame = SW_BladePose.GuardFrame(0) + (m_fDrillTime - DRILL_FIRST) * 60;
+		if (m_fDrillTime >= DRILL_SWITCH)
+			frame = SW_BladePose.GuardFrame(0) + (m_fDrillTime - DRILL_SECOND) * 75;
+
+		m_Pose.Play(frame);
+		int guards = SW_BladePose.GuardCount();
+		while (m_iDrillTarget < guards * 2)
 		{
 			int count = 1;
-			float delay = 0;
-			if (m_iDrillTarget >= 26)
-			{
+			if (m_iDrillTarget >= 44)
 				count = 3;
-				delay = (m_iDrillShot - 1) * 0.048;
-			}
-			else if (m_iDrillTarget >= 16)
-			{
+			else if (m_iDrillTarget >= guards)
 				count = 2;
-				delay = (m_iDrillShot - 0.5) * 0.075;
-			}
 
-			if (DrillTime(m_iDrillTarget) + delay - m_fDrillTime > 0.066)
+			if (DrillTime(m_iDrillTarget) + (m_iDrillShot - (count - 1) * 0.5) * 0.036 - m_fDrillTime > 0.066)
 				return;
 
-			vector target = SW_BladePose.GuardPoint(DRILL[m_iDrillTarget], 0.245 + 0.07 * Math.Sin(2.21 * m_iDrillShots));
+			vector target = SW_BladePose.GuardPoint(m_iDrillTarget % guards, 0.245 + 0.07 * Math.Sin(2.21 * m_iDrillShots));
 			vector start = m_vCenter + m_vForward * 12 + m_vSide * (1.85 * Math.Sin(m_iDrillShots * 1.46)) + Vector(0, 0.48 * Math.Sin(m_iDrillShots * 0.65), 0);
 			vector goal = m_vCenter + m_vVelocity * 0.073 + m_vSide * Math.Clamp(target[0] * 0.75, -0.24, 0.24) + Vector(0, Math.Clamp(target[1] - 1.16, -0.52, 0.42), 0);
 			AddStreak(RAY, start, (goal - start).Normalized() * 168, 0.16, true);
+			vector place[4];
+			Math3D.MatrixIdentity4(place);
+			place[3] = start;
+			m_Sound.Shot(place);
 			m_iDrillShots++;
 			m_iDrillShot++;
 			if (m_iDrillShot >= count)
@@ -558,11 +578,9 @@ class SW_Blade
 				m_iDrillShot = 0;
 			}
 		}
-
-		m_bDrill = false;
 	}
 
-	protected void AddStreak(ResourceName model, vector position, vector velocity, float time, bool incoming = false, float size = 0)
+	protected void AddStreak(ResourceName model, vector position, vector velocity, float time, bool incoming = false)
 	{
 		if (m_aStreaks.Count() >= MAX_STREAKS)
 			return;
@@ -572,14 +590,8 @@ class SW_Blade
 		streak.m_vPosition = position;
 		streak.m_vVelocity = velocity;
 		streak.m_fTime = time;
-		streak.m_fLife = time;
-		streak.m_fSize = size;
 		streak.m_bIncoming = incoming;
-		if (size > 0)
-			Aim(streak.m_Model, position, velocity, size);
-		else
-			Aim(streak.m_Model, position, velocity);
-
+		Aim(streak.m_Model, position, velocity);
 		m_aStreaks.Insert(streak);
 	}
 
@@ -606,15 +618,8 @@ class SW_Blade
 			if (streak.m_vVelocity == vector.Zero)
 				continue;
 
-			float scale = 1;
-			if (streak.m_fSize > 0)
-			{
-				streak.m_vVelocity = streak.m_vVelocity * Math.Max(0.1, 1 - 4.3 * dt) - Vector(0, 11 * dt, 0);
-				scale = streak.m_fSize * Math.Clamp(streak.m_fTime / streak.m_fLife * 1.36, 0.04, 1);
-			}
-
 			streak.m_vPosition += streak.m_vVelocity * dt;
-			Aim(streak.m_Model, streak.m_vPosition, streak.m_vVelocity, scale);
+			Aim(streak.m_Model, streak.m_vPosition, streak.m_vVelocity);
 		}
 	}
 
@@ -624,7 +629,7 @@ class SW_Blade
 		m_fWeight = m_Guard.Blend(m_Guard.extension);
 		CharacterControllerComponent controller = m_Owner.GetCharacterController();
 		bool still = m_fClock - m_fMoved > STOP_TIME && controller && controller.GetStance() == ECharacterStance.STAND;
-		m_Pose.Apply(m_Owner, dt, still, m_fWeight, m_Guard.Blend(m_Guard.guard) * m_fWeight);
+		m_Pose.Apply(m_Owner, dt, still, m_fWeight);
 
 		vector hand[4], grip[4], local[4], place[4];
 		rig.GetBoneMatrix(rig.GetBoneIndex("RightHand"), hand);
@@ -639,7 +644,20 @@ class SW_Blade
 		m_vBase = place[3] + m_vAxis * 0.133;
 		if (m_fWeight > 0)
 		{
-			Aim(m_Beam, m_vBase, m_vAxis, Math.Max(0.001, m_fWeight));
+			Aim(m_Beam, m_vBase, m_vAxis);
+			if (m_Beam)
+			{
+				// Grows along its length and trembles a little in width.
+				vector beam[4];
+				m_Beam.GetTransform(beam);
+				float pulse = 0.975 + 0.025 * Math.Sin(m_fClock * 91);
+				beam[0] = beam[0] * pulse;
+				beam[1] = beam[1] * Math.Max(0.002, m_fWeight);
+				beam[2] = beam[2] * pulse;
+				m_Beam.SetTransform(beam);
+				m_Beam.Update();
+			}
+
 			if (m_Light)
 			{
 				m_Light.SetOrigin(m_vBase + m_vAxis * (0.32 * m_fWeight));
@@ -674,7 +692,7 @@ class SW_Blade
 	}
 
 	//! Puts the model at start with its Y axis along the direction.
-	protected void Aim(IEntity entity, vector start, vector direction, float scale = 1)
+	protected void Aim(IEntity entity, vector start, vector direction)
 	{
 		if (!entity)
 			return;
@@ -687,9 +705,6 @@ class SW_Blade
 
 		basis[0] = (basis[1] * helper).Normalized();
 		basis[2] = basis[0] * basis[1];
-		basis[0] = basis[0] * scale;
-		basis[1] = basis[1] * scale;
-		basis[2] = basis[2] * scale;
 		basis[3] = start;
 		entity.SetTransform(basis);
 		entity.Update();

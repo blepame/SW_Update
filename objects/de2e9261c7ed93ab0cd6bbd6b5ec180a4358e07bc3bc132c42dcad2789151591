@@ -2,9 +2,6 @@
 class SW_BladeGuard
 {
 	float extension;
-	float guard;
-	float hold;
-	int contacts;
 	vector point;
 	vector bounce;
 
@@ -12,10 +9,6 @@ class SW_BladeGuard
 	{
 		if (powered) extension = Math.Min(1.0, extension + dt / 0.28);
 		else extension = Math.Max(0.0, extension - dt / 0.22);
-		hold -= dt;
-		if (!powered) hold = 0;
-		if (hold > 0) guard = Math.Min(1.0, guard + dt / 0.061);
-		else guard = Math.Max(0.0, guard - dt / 0.242);
 	}
 	float Blend(float t)
 	{
@@ -50,11 +43,5 @@ class SW_BladeGuard
 		vector normal = hit.Normalized();
 		bounce = v - normal*(2.0*vector.Dot(v,normal)) + bodyVelocity;
 		return t;
-	}
-	//! \param[in] time how long the guard is held
-	void Contact(float time)
-	{
-		contacts++;
-		hold = Math.Max(hold, time);
 	}
 }

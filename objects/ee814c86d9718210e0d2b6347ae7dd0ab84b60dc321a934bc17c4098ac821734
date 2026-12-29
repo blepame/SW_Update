@@ -1,0 +1,3 @@
+// Empty on purpose, nothing is left here since the v62 animations.
+// The server update is unpacked over the old files and removes nothing, and a server with an extra
+// script refuses all players. Delete this file only together with the one on the server.

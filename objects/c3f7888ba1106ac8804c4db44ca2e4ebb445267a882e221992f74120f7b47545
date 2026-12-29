@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{112B2D00618EBBD1}Assets/Characters/SW_TK/Cadet/Data/SW_TK_Cadet_Gloves_01.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

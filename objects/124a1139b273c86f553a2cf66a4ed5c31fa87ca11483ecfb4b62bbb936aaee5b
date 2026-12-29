@@ -1,0 +1,40 @@
+//! Welcome window with the role and rank of the player. The server writes the text,
+//! the player's machine shows it as a standard game hint.
+modded class SCR_PlayerController
+{
+	protected static const int SW_WELCOME_DELAY_MS = 3000;
+	protected static const float SW_WELCOME_SECONDS = 15;
+
+	protected string m_sSW_WelcomeTitle;
+	protected string m_sSW_WelcomeText;
+
+	//! Server only.
+	void SW_SendWelcome(string title, string text)
+	{
+		Rpc(SW_WelcomeOwner, title, text);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void SW_WelcomeOwner(string title, string text)
+	{
+		m_sSW_WelcomeTitle = title;
+		m_sSW_WelcomeText = text;
+
+		GetGame().GetCallqueue().Remove(SW_ShowWelcomeWindow);
+		GetGame().GetCallqueue().CallLater(SW_ShowWelcomeWindow, SW_WELCOME_DELAY_MS, false, 60);
+	}
+
+	//! A hint shown before the character exists is lost behind the loading screen, so wait.
+	protected void SW_ShowWelcomeWindow(int attemptsLeft)
+	{
+		if (!GetControlledEntity())
+		{
+			if (attemptsLeft > 0)
+				GetGame().GetCallqueue().CallLater(SW_ShowWelcomeWindow, 1000, false, attemptsLeft - 1);
+
+			return;
+		}
+
+		SCR_HintManagerComponent.ShowCustomHint(m_sSW_WelcomeText, m_sSW_WelcomeTitle, SW_WELCOME_SECONDS);
+	}
+}

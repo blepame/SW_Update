@@ -1,0 +1,5 @@
+MatPBRBasic {
+ CastShadow 0
+ BCRMap "{B8F30BAF3B8026C6}Assets/Props/SW_ISD_01/Data/SW_ISD_01_Plates_BCR.edds"
+ NMOMap "{802BB03DE2F77458}Assets/Props/SW_ISD_01/Data/SW_ISD_01_Plates_NMO.edds"
+}

@@ -1,0 +1,12 @@
+MatPBRBasic : "{5CDDE2709BA9A5EE}Assets/_BaseMaterials/Characters_MatPBRBasic.emat" {
+ SurfaceProperties "{CF50027087BA3402}Common/Materials/Game/PersonalProtection/hard_aramid_7.3mm.gamemat"
+ AllowUserAlphaBias 1
+ DisableUserAphaInShadow 1
+ BCRMap "{080068BCB94C2677}Assets/Characters/SW_TK/Cadet/Data/SW_TK_Cadet_Helmet_01_BCR.edds"
+ OpacityMap "{70A53F4EA373F142}Assets/Characters/Basebody/Data/HeadClipping_A.edds"
+ NMOMap "{6A2B81D8DA9E2102}Assets/Characters/SW_TK/Cadet/Data/SW_TK_Cadet_Helmet_01_NMO.edds"
+ Refs {
+  "AlphaTest"
+  "SCR_ChimeraCharacter.m_fFaceAlphaTest"
+ }
+}

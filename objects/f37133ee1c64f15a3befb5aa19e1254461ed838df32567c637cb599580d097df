@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{62D206ABAE8EAC03}Assets/Props/SW_ISD_01/Data/SW_ISD_01_GlowBlue.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

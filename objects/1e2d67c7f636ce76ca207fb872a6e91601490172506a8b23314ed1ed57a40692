@@ -1,0 +1,48 @@
+//! Chat command: #swclaim <code>. Works only on a server started with -swClaimCode.
+class SW_ClaimCommand : ScrServerCommand
+{
+	override string GetKeyword()
+	{
+		return "swclaim";
+	}
+
+	override bool IsServerSide()
+	{
+		return true;
+	}
+
+	override int RequiredRCONPermission()
+	{
+		return ERCONPermissions.PERMISSIONS_ADMIN;
+	}
+
+	//! Anyone may type it, the code itself is the check.
+	override int RequiredChatPermission()
+	{
+		return EPlayerRole.NONE;
+	}
+
+	override ref ScrServerCmdResult OnChatServerExecution(array<string> argv, int playerId)
+	{
+		if (argv.Count() < 2 || !SW_Permissions.Claim(playerId, argv[1]))
+			return ScrServerCmdResult("Wrong code or codes are disabled", EServerCmdResultType.ERR);
+
+		SCR_EditorManagerEntity.SW_Sync(playerId);
+		return ScrServerCmdResult("You are the owner until you disconnect", EServerCmdResultType.OK);
+	}
+
+	override ref ScrServerCmdResult OnChatClientExecution(array<string> argv, int playerId)
+	{
+		return ScrServerCmdResult(string.Empty, EServerCmdResultType.OK);
+	}
+
+	override ref ScrServerCmdResult OnRCONExecution(array<string> argv)
+	{
+		return ScrServerCmdResult("Use the chat", EServerCmdResultType.ERR);
+	}
+
+	override ref ScrServerCmdResult OnUpdate()
+	{
+		return ScrServerCmdResult(string.Empty, EServerCmdResultType.OK);
+	}
+}

@@ -1,0 +1,5 @@
+MatPBRBasic {
+ SurfaceProperties "{6A7CBD6BBCFC5148}Common/Materials/Game/Plastic/plastic_6mm.gamemat"
+ BCRMap "{4CB3A5C9FDDBA464}Assets/Items/SW_Binoculars_01/Data/SW_Binoculars_01_Lens_BCR.edds"
+ NMOMap "{746B1E5B24ACF6FA}Assets/Items/SW_Binoculars_01/Data/SW_Binoculars_01_Lens_NMO.edds"
+}

@@ -1,0 +1,10 @@
+SCR_Faction : "{8053DB656DD18B14}Configs/Factions/FIA.conf" {
+ FactionKey "SW_REB"
+ UIInfo SCR_FactionUIInfo "{5570936866E0AD08}" {
+  Name "Rebel Alliance"
+  m_sNameUpper "REBEL ALLIANCE"
+ }
+ m_bIsPlayable 0
+ m_bIsCommanderAvailable 0
+ m_bFriendlyToSelf 1
+}

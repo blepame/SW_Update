@@ -1,0 +1,54 @@
+MetaFileClass {
+ Name "{F24732FF9E92073B}Assets/Props/SW_ISD_01/SW_ISD_01.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{6B310E4A8370C5B0}" {
+     SourceMaterial "SW_ISD_01_Paint"
+     AssignedMaterial "{510D864E5E79793F}Assets/Props/SW_ISD_01/Data/SW_ISD_01_Paint.emat"
+    }
+    MaterialAssignClass "{6B310E4A8370C5A7}" {
+     SourceMaterial "SW_ISD_01_GlowBlue"
+     AssignedMaterial "{62D206ABAE8EAC03}Assets/Props/SW_ISD_01/Data/SW_ISD_01_GlowBlue.emat"
+    }
+    MaterialAssignClass "{6B310E4A8370C5AA}" {
+     SourceMaterial "SW_ISD_01_Plates"
+     AssignedMaterial "{510000F19ED62F2B}Assets/Props/SW_ISD_01/Data/SW_ISD_01_Plates.emat"
+    }
+    MaterialAssignClass "{6B310E4A8370C5A9}" {
+     SourceMaterial "SW_ISD_01_GlowWarm"
+     AssignedMaterial "{F3BB489146650A0B}Assets/Props/SW_ISD_01/Data/SW_ISD_01_GlowWarm.emat"
+    }
+   }
+   MeshParams {
+    MeshParam SW_ISD_01 {
+    }
+   }
+   Common TXOCommonClass "{6B310E4A9D855170}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{6B310E4A9D85577A}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{6B310E4A9D8554C0}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{6B310E4A9D85545E}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{6B310E4A9D85540F}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{6B310E4A9D8555FF}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

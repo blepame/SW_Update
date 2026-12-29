@@ -1,0 +1,5 @@
+MatPBRBasic : "{5CDDE2709BA9A5EE}Assets/_BaseMaterials/Characters_MatPBRBasic.emat" {
+ SurfaceProperties "{1ED0756213BE41E4}Common/Materials/Game/PersonalProtection/soft_aramid_6.5mm.gamemat"
+ BCRMap "{AA50B252DBCD0001}Assets/Characters/SW_TK/Data/SW_TK_Pilot_Trim_BCR.edds"
+ NMOMap "{AA50B252DBCD0002}Assets/Characters/SW_TK/Data/SW_TK_Pilot_Trim_NMO.edds"
+}

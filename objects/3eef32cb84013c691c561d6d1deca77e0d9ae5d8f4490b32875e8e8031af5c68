@@ -1,0 +1,129 @@
+//! Chat command: #swrole <role> [playerId] [now] [force]  or  #swrole list
+//! Allowed for admins and captains, only on players below them, see SW_Permissions.
+//! "force" lets an admin skip the transition rules to fix mistakes.
+class SW_RoleCommand : ScrServerCommand
+{
+	override string GetKeyword()
+	{
+		return "swrole";
+	}
+
+	override bool IsServerSide()
+	{
+		return true;
+	}
+
+	override int RequiredRCONPermission()
+	{
+		return ERCONPermissions.PERMISSIONS_ADMIN;
+	}
+
+	//! The vanilla chat roles are not used, rights are checked by SW_Permissions.
+	override int RequiredChatPermission()
+	{
+		return EPlayerRole.NONE;
+	}
+
+	//! The caller has already checked the rights. playerId is 0 for RCON.
+	protected ScrServerCmdResult Execute(array<string> argv, int playerId)
+	{
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		if (!logic)
+			return ScrServerCmdResult("Roles are not available in this world", EServerCmdResultType.ERR);
+
+		if (argv.Count() < 2)
+			return ScrServerCmdResult("Usage: #swrole <cadet|rifleman|heavy|storm_commander|medic|engineer|pilot|logistics_commander|spec_trooper|spec_medic> [playerId] [now] [force], #swrole list", EServerCmdResultType.PARAMETERS);
+
+		if (argv[1] == "list")
+			return ScrServerCmdResult(ListPlayers(), EServerCmdResultType.OK);
+
+		int target = playerId;
+		bool now;
+		bool force;
+		for (int i = 2; i < argv.Count(); i++)
+		{
+			if (argv[i] == "now")
+				now = true;
+			else if (argv[i] == "force")
+				force = true;
+			else
+				target = argv[i].ToInt();
+		}
+
+		string name = GetGame().GetPlayerManager().GetPlayerName(target);
+		if (target < 1 || name.IsEmpty())
+			return ScrServerCmdResult("Player not found, see #swrole list", EServerCmdResultType.ERR);
+
+		bool saved;
+		string error = SW_StaffActions.SetRole(playerId, target, argv[1], force, saved);
+		if (!error.IsEmpty())
+			return ScrServerCmdResult(error, EServerCmdResultType.ERR);
+
+		if (now)
+			SW_StaffActions.Respawn(target);
+
+		string note = "";
+		if (!saved)
+			note = ", NOT saved after leaving";
+
+		return ScrServerCmdResult(string.Format("%1 is now %2 (applies on respawn)%3", name, argv[1], note), EServerCmdResultType.OK);
+	}
+
+	protected string ListPlayers()
+	{
+		array<int> ids = {};
+		GetGame().GetPlayerManager().GetPlayers(ids);
+
+		string text;
+		foreach (int id : ids)
+		{
+			SW_RoleDefinition role = SW_RoleSpawnLogic.GetInstance().GetPlayerRole(id);
+			string info = role.m_sKey;
+			SW_RankDefinition rank = SW_RoleSpawnLogic.GetInstance().GetRankAt(SW_RoleSpawnLogic.GetInstance().GetPlayerRankIndex(id));
+			if (rank)
+				info = rank.m_sTitle + ", " + info;
+			if (SW_RoleSpawnLogic.GetInstance().IsCommander(id))
+				info += " (" + role.m_sCommanderTitle + ")";
+			if (!role.m_sCorps.IsEmpty())
+				info += ", " + role.m_sCorps;
+
+			text += string.Format("[%1] %2: %3; ", id, GetGame().GetPlayerManager().GetPlayerName(id), info);
+		}
+
+		return text;
+	}
+
+	override ref ScrServerCmdResult OnChatServerExecution(array<string> argv, int playerId)
+	{
+		bool mayChange = SW_Permissions.AdminLevel(playerId) >= SW_Permissions.LEVEL_ADMIN || SW_Permissions.IsCaptain(playerId);
+		// The list gives the player numbers, so junior admins and the head GM need it too.
+		if (argv.Count() > 1 && argv[1] == "list")
+		{
+			if (mayChange || SW_Permissions.AdminLevel(playerId) > 0 || SW_Permissions.Has(playerId, SW_Permissions.HEAD_GAME_MASTERS))
+				return Execute(argv, playerId);
+		}
+
+		if (!mayChange)
+		{
+			Print(string.Format("SW: player %1 was denied #swrole", playerId), LogLevel.WARNING);
+			return ScrServerCmdResult("Only an admin or a captain can change roles", EServerCmdResultType.ERR);
+		}
+
+		return Execute(argv, playerId);
+	}
+
+	override ref ScrServerCmdResult OnChatClientExecution(array<string> argv, int playerId)
+	{
+		return ScrServerCmdResult(string.Empty, EServerCmdResultType.OK);
+	}
+
+	override ref ScrServerCmdResult OnRCONExecution(array<string> argv)
+	{
+		return Execute(argv, 0);
+	}
+
+	override ref ScrServerCmdResult OnUpdate()
+	{
+		return ScrServerCmdResult(string.Empty, EServerCmdResultType.OK);
+	}
+}

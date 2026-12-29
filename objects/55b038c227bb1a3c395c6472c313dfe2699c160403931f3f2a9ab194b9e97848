@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{E2F9C69BCADF30BB}Assets/Characters/SW_TK/Suit/Data/SW_TK_Suit.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

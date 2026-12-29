@@ -1,0 +1,298 @@
+SCR_BaseGameMode : "{1B76F75A3175E85C}Prefabs/MP/Modes/Plain/GameMode_Plain.et" {
+ ID "56B2B479C6B96951"
+ components {
+  SCR_MapConfigComponent "{5A11C0DE00000060}" {
+  }
+  SCR_MapMarkerManagerComponent "{5A11C0DE00000061}" {
+  }
+  SCR_RespawnSystemComponent "{56B2B4793051E7C9}" {
+   m_SpawnLogic SW_RoleSpawnLogic "{5A11C0DE00000024}" {
+    m_sFactionKey "SW_IMP"
+    m_aWardrobeItems {
+     "{5A11C0DE00000124}Prefabs/Characters/HeadGear/SW_Helmet_TK_01.et"
+     "{5A11C0DE00000051}Prefabs/Characters/HeadGear/SW_Helmet_Trooper_01.et"
+     "{5A11C0DE00000120}Prefabs/Characters/Uniforms/SW_TK_Jacket_01.et"
+     "{5A11C0DE00000121}Prefabs/Characters/Uniforms/SW_TK_Pants_01.et"
+     "{5A11C0DE00000122}Prefabs/Characters/Footwear/SW_TK_Boots_01.et"
+     "{5A11C0DE00000123}Prefabs/Characters/Handwear/SW_TK_Gloves_01.et"
+     "{5A11C0DE00000156}Prefabs/Characters/Pauldrons/SW_TK_Pauldron_Black_01.et"
+     "{5A11C0DE00000157}Prefabs/Characters/Pauldrons/SW_TK_Pauldron_Orange_01.et"
+     "{5A11C0DE00000191}Prefabs/Characters/Pauldrons/SW_TK_Pauldron_Blue_01.et"
+     "{5A11C0DE0000019B}Prefabs/Characters/Pauldrons/SW_TK_Pauldron_Green_01.et"
+     "{5A11C0DE00000199}Prefabs/Characters/HeadGear/SW_Helmet_TK_Medic_01.et"
+     "{5A11C0DE00000195}Prefabs/Characters/Uniforms/SW_TK_Medic_Jacket_01.et"
+     "{5A11C0DE00000196}Prefabs/Characters/Uniforms/SW_TK_Medic_Pants_01.et"
+     "{5A11C0DE00000197}Prefabs/Characters/Footwear/SW_TK_Medic_Boots_01.et"
+     "{5A11C0DE00000198}Prefabs/Characters/Handwear/SW_TK_Medic_Gloves_01.et"
+     "{5A11C0DE000001B0}Prefabs/Characters/HeadGear/SW_Helmet_TK_Pilot_01.et"
+     "{5A11C0DE000001AD}Prefabs/Characters/Uniforms/SW_TK_Pilot_Pants_01.et"
+     "{5A11C0DE000001AE}Prefabs/Characters/Footwear/SW_TK_Pilot_Boots_01.et"
+     "{5A11C0DE000001AF}Prefabs/Characters/Handwear/SW_TK_Pilot_Gloves_01.et"
+     "{1B64DDAB50D0753A}Prefabs/Characters/HeadGear/SW_TK_Cadet_Helmet_01.et"
+     "{129FD93585DA309C}Prefabs/Characters/Uniforms/SW_TK_Cadet_Jacket_01.et"
+     "{2588DE9E613A7AB8}Prefabs/Characters/Uniforms/SW_TK_Cadet_Pants_01.et"
+     "{10F13F577EEFBD4F}Prefabs/Characters/Belts/SW_TK_Cadet_Belt_01.et"
+     "{7084DBCCBA354E52}Prefabs/Characters/Footwear/SW_TK_Cadet_Boots_01.et"
+     "{3C9CBB6AB055E42E}Prefabs/Characters/Handwear/SW_TK_Cadet_Gloves_01.et"
+    }
+    m_aRanks {
+     SW_RankDefinition "{5A11C0DE00000040}" {
+      m_sKey "cadet"
+      m_sTitle "Кадет"
+     }
+     SW_RankDefinition "{5A11C0DE00000041}" {
+      m_sKey "private"
+      m_sTitle "Рядовой"
+      m_bCaptainCanGrant 1
+     }
+     SW_RankDefinition "{5A11C0DE00000042}" {
+      m_sKey "corporal"
+      m_sTitle "Капрал"
+      m_bCaptainCanGrant 1
+     }
+     SW_RankDefinition "{5A11C0DE00000043}" {
+      m_sKey "sergeant"
+      m_sTitle "Сержант"
+      m_bCaptainCanGrant 1
+     }
+     SW_RankDefinition "{5A11C0DE00000044}" {
+      m_sKey "lieutenant"
+      m_sTitle "Лейтенант"
+     }
+     SW_RankDefinition "{5A11C0DE00000045}" {
+      m_sKey "captain"
+      m_sTitle "Капитан"
+     }
+    }
+    m_aRoles {
+     SW_RoleDefinition "{5A11C0DE00000033}" {
+      m_sKey "cadet"
+      m_sTitle "Кадет"
+      m_sHint "Вы прибыли на обучение. Найдите инструктора."
+      m_sLoadoutName "Cadet"
+      m_sSpawnPointName "SW_SpawnPoint_Cadet"
+     }
+     SW_RoleDefinition "{5A11C0DE00000025}" {
+      m_sKey "rifleman"
+      m_sCommanderTitle "Командир стрелков"
+      m_sCommanderPauldron "{5A11C0DE00000191}Prefabs/Characters/Pauldrons/SW_TK_Pauldron_Blue_01.et"
+      m_sTitle "Стрелок"
+      m_sHint "Снаряжение получайте в арсенале."
+      m_aArsenalItems {
+       "{321FBB4C0FD6B6A6}Prefabs/Weapons/SW_Weapon_E11.et"
+       "{6AF2504F0F8383E6}Prefabs/Weapons/SW_Magazine_E11.et"
+       "{1353C6EAD1DCFE43}Prefabs/Weapons/Handguns/M9/Handgun_M9.et"
+       "{9C05543A503DB80E}Prefabs/Weapons/Magazines/Magazine_9x19_M9_15rnd_Ball.et"
+       "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et"
+       "{D70216B1B2889129}Prefabs/Items/Medicine/Tourniquet_01/Tourniquet_US_01.et"
+       "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et"
+       "{9DB69176CEF0EE97}Prefabs/Weapons/Grenades/Smoke_ANM8HC.et"
+       "{E8F00BF730225B00}Prefabs/Weapons/Grenades/Grenade_M67.et"
+      }
+      m_sCorps "storm"
+      m_aFromRoles {
+       "cadet" "heavy" "storm_commander" "medic" "engineer" "pilot" "logistics_commander" "spec_trooper" "spec_medic"
+      }
+      m_sLoadoutName "Rifleman"
+      m_sSpawnPointName "SW_SpawnPoint_Rifleman"
+     }
+     SW_RoleDefinition "{5A11C0DE00000117}" {
+      m_sKey "heavy"
+      m_sCommanderTitle "Командир тяжёлых бойцов"
+      m_sTitle "Тяжёлый боец"
+      m_sHint "Поддерживайте отряд огнём. Снаряжение получайте в арсенале."
+      m_aArsenalItems {
+       "{5A11C0DE00000100}Prefabs/Weapons/SW_Weapon_DLT19.et"
+       "{5A11C0DE00000101}Prefabs/Weapons/SW_Magazine_DLT19.et"
+       "{9C5C20FB0E01E64F}Prefabs/Weapons/Launchers/M72/Launcher_M72A3.et"
+       "{1353C6EAD1DCFE43}Prefabs/Weapons/Handguns/M9/Handgun_M9.et"
+       "{9C05543A503DB80E}Prefabs/Weapons/Magazines/Magazine_9x19_M9_15rnd_Ball.et"
+       "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et"
+       "{D70216B1B2889129}Prefabs/Items/Medicine/Tourniquet_01/Tourniquet_US_01.et"
+       "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et"
+       "{9DB69176CEF0EE97}Prefabs/Weapons/Grenades/Smoke_ANM8HC.et"
+       "{E8F00BF730225B00}Prefabs/Weapons/Grenades/Grenade_M67.et"
+      }
+      m_sCorps "storm"
+      m_aFromRoles {
+       "rifleman"
+      }
+      m_sLoadoutName "Heavy"
+      m_sSpawnPointName "SW_SpawnPoint_Heavy"
+     }
+     SW_RoleDefinition "{5A11C0DE0000015B}" {
+      m_sKey "storm_commander"
+      m_sTitle "Командир штурмового корпуса"
+      m_sHint "Командуйте стрелками и тяжёлыми бойцами. Снаряжение получайте в арсенале."
+      m_aArsenalItems {
+       "{321FBB4C0FD6B6A6}Prefabs/Weapons/SW_Weapon_E11.et"
+       "{6AF2504F0F8383E6}Prefabs/Weapons/SW_Magazine_E11.et"
+       "{1353C6EAD1DCFE43}Prefabs/Weapons/Handguns/M9/Handgun_M9.et"
+       "{9C05543A503DB80E}Prefabs/Weapons/Magazines/Magazine_9x19_M9_15rnd_Ball.et"
+       "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et"
+       "{D70216B1B2889129}Prefabs/Items/Medicine/Tourniquet_01/Tourniquet_US_01.et"
+       "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et"
+       "{9DB69176CEF0EE97}Prefabs/Weapons/Grenades/Smoke_ANM8HC.et"
+       "{E8F00BF730225B00}Prefabs/Weapons/Grenades/Grenade_M67.et"
+      }
+      m_sCorps "storm"
+      m_aFromRoles {
+       "rifleman" "heavy"
+      }
+      m_iLimit 1
+      m_sLoadoutName "StormCommander"
+      m_sSpawnPointName "SW_SpawnPoint_StormCommander"
+     }
+     SW_RoleDefinition "{5A11C0DE00000026}" {
+      m_sKey "medic"
+      m_sCommanderTitle "Командир медиков"
+      m_sCommanderPauldron "{5A11C0DE0000019B}Prefabs/Characters/Pauldrons/SW_TK_Pauldron_Green_01.et"
+      m_sTitle "Медик"
+      m_sHint "Медикаменты получайте в арсенале. Помогайте раненым."
+      m_aArsenalItems {
+       "{321FBB4C0FD6B6A6}Prefabs/Weapons/SW_Weapon_E11.et"
+       "{6AF2504F0F8383E6}Prefabs/Weapons/SW_Magazine_E11.et"
+       "{1353C6EAD1DCFE43}Prefabs/Weapons/Handguns/M9/Handgun_M9.et"
+       "{9C05543A503DB80E}Prefabs/Weapons/Magazines/Magazine_9x19_M9_15rnd_Ball.et"
+       "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et"
+       "{D70216B1B2889129}Prefabs/Items/Medicine/Tourniquet_01/Tourniquet_US_01.et"
+       "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et"
+       "{00E36F41CA310E2A}Prefabs/Items/Medicine/SalineBag_01/SalineBag_US_01.et"
+       "{AE578EEA4244D41F}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_US.et"
+       "{9DB69176CEF0EE97}Prefabs/Weapons/Grenades/Smoke_ANM8HC.et"
+      }
+      m_sCorps "logistics"
+      m_aFromRoles {
+       "rifleman" "spec_medic"
+      }
+      m_sLoadoutName "Medic"
+      m_sSpawnPointName "SW_SpawnPoint_Medic"
+     }
+     SW_RoleDefinition "{5A11C0DE00000178}" {
+      m_sKey "logistics_commander"
+      m_sTitle "Командир логистического корпуса"
+      m_sHint "Командуйте медиками, инженерами и пилотами. Снаряжение получайте в арсенале."
+      m_aArsenalItems {
+       "{321FBB4C0FD6B6A6}Prefabs/Weapons/SW_Weapon_E11.et"
+       "{6AF2504F0F8383E6}Prefabs/Weapons/SW_Magazine_E11.et"
+       "{1353C6EAD1DCFE43}Prefabs/Weapons/Handguns/M9/Handgun_M9.et"
+       "{9C05543A503DB80E}Prefabs/Weapons/Magazines/Magazine_9x19_M9_15rnd_Ball.et"
+       "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et"
+       "{D70216B1B2889129}Prefabs/Items/Medicine/Tourniquet_01/Tourniquet_US_01.et"
+       "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et"
+       "{9DB69176CEF0EE97}Prefabs/Weapons/Grenades/Smoke_ANM8HC.et"
+       "{E8F00BF730225B00}Prefabs/Weapons/Grenades/Grenade_M67.et"
+      }
+      m_sCorps "logistics"
+      m_aFromRoles {
+       "medic" "engineer" "pilot"
+      }
+      m_iLimit 1
+      m_sLoadoutName "LogisticsCommander"
+      m_sSpawnPointName "SW_SpawnPoint_LogisticsCommander"
+     }
+     SW_RoleDefinition "{5A11C0DE0000017F}" {
+      m_sKey "engineer"
+      m_sCommanderTitle "Командир инженеров"
+      m_sTitle "Инженер"
+      m_sHint "Обслуживайте технику и базу. Снаряжение получайте в арсенале."
+      m_aArsenalItems {
+       "{321FBB4C0FD6B6A6}Prefabs/Weapons/SW_Weapon_E11.et"
+       "{6AF2504F0F8383E6}Prefabs/Weapons/SW_Magazine_E11.et"
+       "{1353C6EAD1DCFE43}Prefabs/Weapons/Handguns/M9/Handgun_M9.et"
+       "{9C05543A503DB80E}Prefabs/Weapons/Magazines/Magazine_9x19_M9_15rnd_Ball.et"
+       "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et"
+       "{D70216B1B2889129}Prefabs/Items/Medicine/Tourniquet_01/Tourniquet_US_01.et"
+       "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et"
+       "{9DB69176CEF0EE97}Prefabs/Weapons/Grenades/Smoke_ANM8HC.et"
+       "{E8F00BF730225B00}Prefabs/Weapons/Grenades/Grenade_M67.et"
+      }
+      m_sCorps "logistics"
+      m_aFromRoles {
+       "rifleman"
+      }
+      m_sLoadoutName "Engineer"
+      m_sSpawnPointName "SW_SpawnPoint_Engineer"
+     }
+     SW_RoleDefinition "{5A11C0DE00000186}" {
+      m_sKey "pilot"
+      m_sCommanderTitle "Командир пилотов"
+      m_sTitle "Пилот"
+      m_sHint "Перевозите отряд и грузы. Снаряжение получайте в арсенале."
+      m_aArsenalItems {
+       "{321FBB4C0FD6B6A6}Prefabs/Weapons/SW_Weapon_E11.et"
+       "{6AF2504F0F8383E6}Prefabs/Weapons/SW_Magazine_E11.et"
+       "{1353C6EAD1DCFE43}Prefabs/Weapons/Handguns/M9/Handgun_M9.et"
+       "{9C05543A503DB80E}Prefabs/Weapons/Magazines/Magazine_9x19_M9_15rnd_Ball.et"
+       "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et"
+       "{D70216B1B2889129}Prefabs/Items/Medicine/Tourniquet_01/Tourniquet_US_01.et"
+       "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et"
+       "{9DB69176CEF0EE97}Prefabs/Weapons/Grenades/Smoke_ANM8HC.et"
+       "{E8F00BF730225B00}Prefabs/Weapons/Grenades/Grenade_M67.et"
+      }
+      m_sCorps "logistics"
+      m_aFromRoles {
+       "rifleman"
+      }
+      m_sLoadoutName "Pilot"
+      m_sSpawnPointName "SW_SpawnPoint_Pilot"
+     }
+     SW_RoleDefinition "{5A11C0DE00000027}" {
+      m_sKey "spec_trooper"
+      m_sTitle "Боец спецназа"
+      m_sHint "Снаряжение получайте в арсенале."
+      m_aArsenalItems {
+       "{5A11C0DE00000080}Prefabs/Characters/HeadGear/SW_Helmet_Scout_01.et"
+       "{7BF76D3A391469A2}Prefabs/Characters/Uniforms/SW_Scout_Jacket_01.et"
+       "{AE66A97092D9CDC8}Prefabs/Characters/Uniforms/SW_Scout_Pants_01.et"
+       "{C1AB82C18A3FAC7C}Prefabs/Characters/Footwear/SW_Scout_Boots_01.et"
+       "{321FBB4C0FD6B6A6}Prefabs/Weapons/SW_Weapon_E11.et"
+       "{6AF2504F0F8383E6}Prefabs/Weapons/SW_Magazine_E11.et"
+       "{1353C6EAD1DCFE43}Prefabs/Weapons/Handguns/M9/Handgun_M9.et"
+       "{9C05543A503DB80E}Prefabs/Weapons/Magazines/Magazine_9x19_M9_15rnd_Ball.et"
+       "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et"
+       "{D70216B1B2889129}Prefabs/Items/Medicine/Tourniquet_01/Tourniquet_US_01.et"
+       "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et"
+       "{9DB69176CEF0EE97}Prefabs/Weapons/Grenades/Smoke_ANM8HC.et"
+       "{E8F00BF730225B00}Prefabs/Weapons/Grenades/Grenade_M67.et"
+      }
+      m_sLoadoutName "SpecTrooper"
+      m_sSpawnPointName "SW_SpawnPoint_SpecOps"
+      m_sCorps "spetsnaz"
+      m_aFromRoles {
+       "rifleman" "medic" "spec_medic"
+      }
+     }
+     SW_RoleDefinition "{5A11C0DE00000028}" {
+      m_sKey "spec_medic"
+      m_sTitle "Медик спецназа"
+      m_sHint "Медикаменты получайте в арсенале. Помогайте раненым."
+      m_aArsenalItems {
+       "{5A11C0DE00000080}Prefabs/Characters/HeadGear/SW_Helmet_Scout_01.et"
+       "{7BF76D3A391469A2}Prefabs/Characters/Uniforms/SW_Scout_Jacket_01.et"
+       "{AE66A97092D9CDC8}Prefabs/Characters/Uniforms/SW_Scout_Pants_01.et"
+       "{C1AB82C18A3FAC7C}Prefabs/Characters/Footwear/SW_Scout_Boots_01.et"
+       "{321FBB4C0FD6B6A6}Prefabs/Weapons/SW_Weapon_E11.et"
+       "{6AF2504F0F8383E6}Prefabs/Weapons/SW_Magazine_E11.et"
+       "{1353C6EAD1DCFE43}Prefabs/Weapons/Handguns/M9/Handgun_M9.et"
+       "{9C05543A503DB80E}Prefabs/Weapons/Magazines/Magazine_9x19_M9_15rnd_Ball.et"
+       "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et"
+       "{D70216B1B2889129}Prefabs/Items/Medicine/Tourniquet_01/Tourniquet_US_01.et"
+       "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et"
+       "{00E36F41CA310E2A}Prefabs/Items/Medicine/SalineBag_01/SalineBag_US_01.et"
+       "{AE578EEA4244D41F}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_US.et"
+       "{9DB69176CEF0EE97}Prefabs/Weapons/Grenades/Smoke_ANM8HC.et"
+      }
+      m_sLoadoutName "SpecMedic"
+      m_sSpawnPointName "SW_SpawnPoint_SpecOps"
+      m_sCorps "spetsnaz"
+      m_aFromRoles {
+       "rifleman" "medic" "spec_trooper"
+      }
+      m_iLimit 2
+     }
+    }
+   }
+  }
+ }
+}

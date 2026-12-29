@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{0765CB382AFE6229}Assets/Characters/SW_TK/Cadet/Data/SW_TK_Cadet_Helmet_01.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

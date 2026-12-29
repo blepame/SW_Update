@@ -1,0 +1,10 @@
+SCR_MissionHeader {
+ World "{B6491BE5A115E62F}Worlds/SW_TestWorld.ent"
+ SystemsConfig "{1C60D2EDA2B468B8}Configs/Systems/BaseGameModeSystems.conf"
+ m_sName "The Lights of Empire"
+ m_sAuthor "The Lights of Empire"
+ m_sDescription "Имперский гарнизон, 18 BBY"
+ m_sGameMode "Medium RP"
+ m_iPlayerCount 20
+ m_eSaveTypes 0
+}

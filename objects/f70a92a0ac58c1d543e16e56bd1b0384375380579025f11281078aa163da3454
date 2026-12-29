@@ -1,0 +1,32 @@
+GameEntity : "{164E9CC16035195E}Prefabs/Characters/Core/Handwear_Base.et" {
+ ID "F75ED79A22C17CB4"
+ components {
+  InventoryItemComponent "{5E38A40D482770CE}" {
+   Attributes SCR_ItemAttributeCollection "{5E38A40D4BC49A36}" {
+    ItemDisplayName UIInfo "{5E38A40D4C298215}" {
+     Name "Кожаные перчатки кадета"
+     Description "Имперская академия. Кожаные перчатки кадета."
+    }
+    ItemPhysAttributes ItemPhysicalAttributes "{5E38A40D5D87A2D3}" {
+     Weight 0.3
+     ItemDimensions 5 5 5
+     ItemVolume 200
+    }
+    m_Size SLOT_1x1
+   }
+  }
+  MeshObject "{5DF2774268A6E46B}" {
+   Object "{1FFE1AC54B0B4B6F}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Gloves_01_item.xob"
+  }
+  BaseLoadoutClothComponent "{5DF2774268A6E4AA}" {
+   AreaType LoadoutHandwearSlotArea "{611693B09E9E3BBA}" {
+   }
+   WornModel "{AE76661A5F0C48DA}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Gloves_01.xob"
+   ItemModel "{1FFE1AC54B0B4B6F}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Gloves_01_item.xob"
+   OverrideMeshesToHide {
+    "Hand_L" "Hand_R"
+   }
+   DepthFront 0
+  }
+ }
+}

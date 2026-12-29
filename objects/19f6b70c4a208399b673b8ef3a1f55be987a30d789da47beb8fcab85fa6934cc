@@ -1,0 +1,329 @@
+//! Staff actions in the game's player list. When the list opens, the client asks the server
+//! what it may do and shows only that. A click sends the key back and the server checks it
+//! again (SW_StaffActions.Perform), so nothing here has to be trusted.
+
+//! Client: the actions the server offered for one player.
+class SW_StaffMenuEntries
+{
+	ref array<string> m_aKeys = {};
+	ref array<string> m_aTitles = {};
+}
+
+//! Client: attached to one line of the drop-down list.
+class SW_StaffMenuItem : Managed
+{
+	string m_sKey;
+	string m_sTitle;
+
+	void SW_StaffMenuItem(string key, string title)
+	{
+		m_sKey = key;
+		m_sTitle = title;
+	}
+}
+
+modded class SCR_PlayerController
+{
+	protected static const int SW_MENU_COOLDOWN_MS = 500;
+	protected static const int SW_ACTION_COOLDOWN_MS = 300;
+
+	//! Client.
+	protected ref map<int, ref SW_StaffMenuEntries> m_mSW_StaffMenu = new map<int, ref SW_StaffMenuEntries>();
+	protected ref ScriptInvoker m_OnSW_StaffMenuChanged = new ScriptInvoker();
+	protected int m_iSW_ConfirmTarget;
+	protected string m_sSW_ConfirmKey;
+
+	//! Server: limits how often one client can make it read the rights file.
+	protected int m_iSW_LastMenu = -SW_MENU_COOLDOWN_MS;
+	protected int m_iSW_LastAction = -SW_ACTION_COOLDOWN_MS;
+
+	ScriptInvoker SW_GetOnStaffMenuChanged()
+	{
+		return m_OnSW_StaffMenuChanged;
+	}
+
+	//! Null when there is nothing for this player.
+	SW_StaffMenuEntries SW_GetStaffMenu(int targetId)
+	{
+		return m_mSW_StaffMenu.Get(targetId);
+	}
+
+	void SW_RequestStaffMenu()
+	{
+		Rpc(SW_AskStaffMenu);
+	}
+
+	//! Client: a line was clicked. Kick, ban and access ask first.
+	void SW_ChooseStaffAction(int targetId, string key, string title)
+	{
+		if (key.IsEmpty())
+			return;
+
+		if (key != "kick" && !key.StartsWith("ban") && !key.StartsWith("access"))
+		{
+			Rpc(SW_AskStaffAction, targetId, key);
+			return;
+		}
+
+		SCR_ConfigurableDialogUi dialog = SCR_CommonDialogs.CreateDialog("blocked_player_present");
+		if (!dialog)
+			return;
+
+		m_iSW_ConfirmTarget = targetId;
+		m_sSW_ConfirmKey = key;
+		dialog.SetTitle(SW_StaffActions.FullTitle(key, title));
+		dialog.SetMessage("Игрок: " + GetGame().GetPlayerManager().GetPlayerName(targetId));
+		dialog.m_OnConfirm.Insert(SW_ConfirmStaffAction);
+	}
+
+	protected void SW_ConfirmStaffAction(SCR_ConfigurableDialogUi dialog)
+	{
+		Rpc(SW_AskStaffAction, m_iSW_ConfirmTarget, m_sSW_ConfirmKey);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void SW_AskStaffMenu()
+	{
+		int now = System.GetTickCount();
+		if (now - m_iSW_LastMenu < SW_MENU_COOLDOWN_MS)
+			return;
+
+		m_iSW_LastMenu = now;
+		SW_SendStaffMenu();
+	}
+
+	//! Server only.
+	protected void SW_SendStaffMenu()
+	{
+		Rpc(SW_ClearStaffMenu);
+		if (!SW_StaffActions.IsStaff(GetPlayerId()))
+			return;
+
+		array<int> players = {};
+		GetGame().GetPlayerManager().GetPlayers(players);
+		foreach (int target : players)
+		{
+			array<string> keys = {};
+			array<string> titles = {};
+			SW_StaffActions.GetMenu(GetPlayerId(), target, keys, titles);
+			Rpc(SW_SetStaffMenu, target, keys, titles);
+		}
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void SW_AskStaffAction(int targetId, string key)
+	{
+		int now = System.GetTickCount();
+		if (now - m_iSW_LastAction < SW_ACTION_COOLDOWN_MS)
+			return;
+
+		m_iSW_LastAction = now;
+		string name = GetGame().GetPlayerManager().GetPlayerName(targetId);
+		string title;
+		string result = "Не получилось. Закройте список игроков и откройте снова.";
+		if (!name.IsEmpty() && SW_StaffActions.Perform(GetPlayerId(), targetId, key, title))
+			result = "Готово. " + name + ": " + title;
+
+		Rpc(SW_ShowStaffResult, result);
+		SW_SendStaffMenu();
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void SW_ClearStaffMenu()
+	{
+		m_mSW_StaffMenu.Clear();
+		m_OnSW_StaffMenuChanged.Invoke();
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void SW_SetStaffMenu(int targetId, array<string> keys, array<string> titles)
+	{
+		SW_StaffMenuEntries entries = new SW_StaffMenuEntries();
+		entries.m_aKeys.Copy(keys);
+		entries.m_aTitles.Copy(titles);
+		m_mSW_StaffMenu.Set(targetId, entries);
+		m_OnSW_StaffMenuChanged.Invoke();
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void SW_ShowStaffResult(string text)
+	{
+		SCR_ChatPanelManager chat = SCR_ChatPanelManager.GetInstance();
+		if (chat)
+			chat.ShowHelpMessage(text);
+	}
+}
+
+//! Sections ("role", "access/admins") open as a list of their own, so the first one stays short.
+modded class SCR_PlayerListMenu
+{
+	//! Section the next opened list should show, empty for the first list.
+	protected string m_sSW_Section;
+	//! Player whose list opens again when the server confirms the change, 0 for none.
+	protected int m_iSW_ReopenTarget;
+
+	override void OnMenuOpen()
+	{
+		super.OnMenuOpen();
+		if (!m_PlayerController)
+			return;
+
+		m_PlayerController.SW_GetOnStaffMenuChanged().Insert(SW_OnStaffMenuChanged);
+		m_PlayerController.SW_RequestStaffMenu();
+	}
+
+	override void OnMenuClose()
+	{
+		if (m_PlayerController)
+			m_PlayerController.SW_GetOnStaffMenuChanged().Remove(SW_OnStaffMenuChanged);
+
+		GetGame().GetCallqueue().Remove(SW_OpenSection);
+
+		super.OnMenuClose();
+	}
+
+	//! The answer comes a moment after the list opened, so unlock the lines that got actions.
+	protected void SW_OnStaffMenuChanged()
+	{
+		foreach (SCR_PlayerListEntry entry : m_aEntries)
+		{
+			if (entry && entry.m_PlayerActionList)
+				entry.m_PlayerActionList.SetEnabled(CanOpenPlayerActionList(entry));
+		}
+
+		// The data comes player by player, wait for the one that was changed.
+		if (m_iSW_ReopenTarget != 0 && m_PlayerController.SW_GetStaffMenu(m_iSW_ReopenTarget))
+		{
+			int target = m_iSW_ReopenTarget;
+			m_iSW_ReopenTarget = 0;
+			SW_OpenSection(target, string.Empty);
+		}
+	}
+
+	override protected bool CanOpenPlayerActionList(notnull SCR_PlayerListEntry entry)
+	{
+		if (m_PlayerController)
+		{
+			SW_StaffMenuEntries staff = m_PlayerController.SW_GetStaffMenu(entry.m_iID);
+			if (staff && !staff.m_aKeys.IsEmpty())
+				return true;
+		}
+
+		return super.CanOpenPlayerActionList(entry);
+	}
+
+	override protected void SetupPlayerActionList(notnull SCR_ComboBoxComponent combo)
+	{
+		string section = m_sSW_Section;
+		m_sSW_Section = string.Empty;
+		combo.ClearAll();
+		super.SetupPlayerActionList(combo);
+		if (!m_PlayerController)
+			return;
+
+		SW_StaffMenuEntries staff = m_PlayerController.SW_GetStaffMenu(GetVotingPlayerID(combo));
+		if (!staff)
+			return;
+
+		if (!section.IsEmpty())
+		{
+			combo.ClearAll();
+
+			string parent;
+			int slash = section.LastIndexOf("/");
+			if (slash > 0)
+				parent = section.Substring(0, slash);
+
+			combo.AddItem("< Назад", false, new SW_StaffMenuItem("section:" + parent, string.Empty));
+		}
+
+		array<string> added = {};
+		foreach (int i, string key : staff.m_aKeys)
+		{
+			string own = SW_StaffActions.SectionOf(key);
+			if (own == section)
+			{
+				combo.AddItem(staff.m_aTitles[i], false, new SW_StaffMenuItem(key, staff.m_aTitles[i]));
+				continue;
+			}
+
+			string child = SW_GetChildSection(own, section);
+			if (child.IsEmpty() || added.Contains(child))
+				continue;
+
+			added.Insert(child);
+			combo.AddItem(SW_StaffActions.SectionTitle(child) + " >", false, new SW_StaffMenuItem("section:" + child, string.Empty));
+		}
+	}
+
+	//! The section to show inside parent on the way to own, empty if own is elsewhere.
+	protected string SW_GetChildSection(string own, string parent)
+	{
+		int start;
+		if (!parent.IsEmpty())
+		{
+			if (!own.StartsWith(parent + "/"))
+				return string.Empty;
+
+			start = parent.Length() + 1;
+		}
+
+		int slash = own.IndexOfFrom(start, "/");
+		if (slash < 0)
+			return own;
+
+		return own.Substring(0, slash);
+	}
+
+	//! Opens the action list of a player on the wanted section.
+	protected void SW_OpenSection(int targetId, string section)
+	{
+		foreach (SCR_PlayerListEntry entry : m_aEntries)
+		{
+			if (!entry || entry.m_iID != targetId || !entry.m_PlayerActionList || entry.m_PlayerActionList.IsOpened())
+				continue;
+
+			m_sSW_Section = section;
+			entry.m_PlayerActionList.OpenList();
+			m_sSW_Section = string.Empty;
+			return;
+		}
+	}
+
+	override protected void OnComboBoxConfirm(notnull SCR_ComboBoxComponent combo, int index)
+	{
+		SW_StaffMenuItem item = SW_StaffMenuItem.Cast(combo.GetItemData(index));
+		if (!item)
+		{
+			super.OnComboBoxConfirm(combo, index);
+			return;
+		}
+
+		combo.SetCurrentItem(-1, false, false);
+		int target = GetVotingPlayerID(combo);
+
+		// The list is still closing, so the next one opens a frame later.
+		if (item.m_sKey.StartsWith("section:"))
+		{
+			GetGame().GetCallqueue().CallLater(SW_OpenSection, 0, false, target, item.m_sKey.Substring(8, item.m_sKey.Length() - 8));
+			return;
+		}
+
+		// What the player already has: stay in the same list.
+		if (item.m_sKey.EndsWith(":"))
+		{
+			GetGame().GetCallqueue().CallLater(SW_OpenSection, 0, false, target, SW_StaffActions.SectionOf(item.m_sKey));
+			return;
+		}
+
+		if (!m_PlayerController)
+			return;
+
+		// After a role, rank or post the list comes back with the new state.
+		m_iSW_ReopenTarget = 0;
+		if (item.m_sKey.StartsWith("role:") || item.m_sKey.StartsWith("rank:") || item.m_sKey == SW_StaffActions.APPOINT || item.m_sKey == SW_StaffActions.DISMISS)
+			m_iSW_ReopenTarget = target;
+
+		m_PlayerController.SW_ChooseStaffAction(target, item.m_sKey, item.m_sTitle);
+	}
+}

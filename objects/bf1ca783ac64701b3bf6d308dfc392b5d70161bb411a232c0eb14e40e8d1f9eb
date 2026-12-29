@@ -1,0 +1,177 @@
+//! Chat command of the owner and the two heads:
+//! #swstaff list  |  add <group> <playerId>  |  remove <group> <playerId or identity ID>
+//! Owner: headadmin, admin, junioradmin, headgm, gm, juniorgm, captain.
+//! Head admin: admin, junioradmin. Head GM: gm, juniorgm.
+//! Owners are appointed in the rights file only.
+class SW_StaffCommand : ScrServerCommand
+{
+	protected static const string USAGE = "Usage: #swstaff list | add <group> <id> | remove <group> <id>, groups: headadmin, admin, junioradmin, headgm, gm, juniorgm, captain";
+
+	override string GetKeyword()
+	{
+		return "swstaff";
+	}
+
+	override bool IsServerSide()
+	{
+		return true;
+	}
+
+	override int RequiredRCONPermission()
+	{
+		return ERCONPermissions.PERMISSIONS_ADMIN;
+	}
+
+	//! The vanilla chat roles are not used, rights are checked by SW_Permissions.
+	override int RequiredChatPermission()
+	{
+		return EPlayerRole.NONE;
+	}
+
+	override ref ScrServerCmdResult OnChatServerExecution(array<string> argv, int playerId)
+	{
+		bool owner = SW_Permissions.IsOwner(playerId);
+		bool headAdmin = SW_Permissions.Has(playerId, SW_Permissions.HEAD_ADMINS);
+		bool headGameMaster = SW_Permissions.Has(playerId, SW_Permissions.HEAD_GAME_MASTERS);
+		if (!owner && !headAdmin && !headGameMaster)
+		{
+			Print(string.Format("SW: player %1 was denied #swstaff", playerId), LogLevel.WARNING);
+			return ScrServerCmdResult("Only the owner or a head can do this", EServerCmdResultType.ERR);
+		}
+
+		if (argv.Count() > 1 && argv[1] == "list")
+			return ScrServerCmdResult(ListStaff(owner, headAdmin, headGameMaster), EServerCmdResultType.OK);
+
+		if (argv.Count() < 4 || (argv[1] != "add" && argv[1] != "remove"))
+			return ScrServerCmdResult(USAGE, EServerCmdResultType.PARAMETERS);
+
+		bool add = argv[1] == "add";
+		string group;
+		switch (argv[2])
+		{
+			case "headadmin": group = SW_Permissions.HEAD_ADMINS; break;
+			case "admin": group = SW_Permissions.ADMINS; break;
+			case "junioradmin": group = SW_Permissions.JUNIOR_ADMINS; break;
+			case "headgm": group = SW_Permissions.HEAD_GAME_MASTERS; break;
+			case "gm": group = SW_Permissions.GAME_MASTERS; break;
+			case "juniorgm": group = SW_Permissions.JUNIOR_GAME_MASTERS; break;
+			case "captain": group = SW_Permissions.CAPTAINS; break;
+			default: return ScrServerCmdResult(USAGE, EServerCmdResultType.PARAMETERS);
+		}
+
+		array<string> editable = SW_StaffActions.EditableGroups(playerId);
+		if (!editable.Contains(group))
+			return ScrServerCmdResult("This list is not yours to edit", EServerCmdResultType.ERR);
+
+		// An offline player is removed by the identity ID shown in the list.
+		if (argv[3].Contains("-"))
+		{
+			if (add || !SW_Permissions.RevokeIdentity(argv[3], group))
+				return ScrServerCmdResult("Only removing works by identity ID", EServerCmdResultType.ERR);
+
+			Print(string.Format("SW: player %1 removed %2 from %3", playerId, argv[3], group), LogLevel.WARNING);
+			SyncAll();
+			return ScrServerCmdResult("Removed", EServerCmdResultType.OK);
+		}
+
+		int target = argv[3].ToInt();
+		string name = GetGame().GetPlayerManager().GetPlayerName(target);
+		if (target < 1 || name.IsEmpty())
+			return ScrServerCmdResult("Player not found, see #swrole list", EServerCmdResultType.ERR);
+
+		bool saved;
+		string error = SW_StaffActions.SetAccess(playerId, target, group, add, saved);
+		if (!error.IsEmpty())
+			return ScrServerCmdResult(error, EServerCmdResultType.ERR);
+
+		string note = "";
+		if (!saved)
+			note = ", NOT saved after leaving";
+
+		return ScrServerCmdResult(string.Format("Done: %1 %2 %3%4", argv[1], argv[2], name, note), EServerCmdResultType.OK);
+	}
+
+	protected void SyncAll()
+	{
+		array<int> ids = {};
+		GetGame().GetPlayerManager().GetPlayers(ids);
+		foreach (int id : ids)
+			SCR_EditorManagerEntity.SW_Sync(id);
+	}
+
+	//! Online staff by player number, then the saved IDs so offline people can be removed.
+	protected string ListStaff(bool owner, bool headAdmin, bool headGameMaster)
+	{
+		// The heads of the ladders are shown too, although only the owner edits them.
+		array<string> groups = {};
+		if (owner)
+			groups.Insert(SW_Permissions.OWNERS);
+
+		if (owner || headAdmin)
+			groups.InsertAll({SW_Permissions.HEAD_ADMINS, SW_Permissions.ADMINS, SW_Permissions.JUNIOR_ADMINS});
+
+		if (owner || headGameMaster)
+			groups.InsertAll({SW_Permissions.HEAD_GAME_MASTERS, SW_Permissions.GAME_MASTERS, SW_Permissions.JUNIOR_GAME_MASTERS});
+
+		if (owner)
+			groups.Insert(SW_Permissions.CAPTAINS);
+
+		array<int> players = {};
+		GetGame().GetPlayerManager().GetPlayers(players);
+
+		string text;
+		foreach (string group : groups)
+		{
+			string people;
+			foreach (int id : players)
+			{
+				if (SW_Permissions.Has(id, group))
+					people += string.Format("[%1] %2, ", id, GetGame().GetPlayerManager().GetPlayerName(id));
+			}
+
+			array<string> saved = {};
+			SW_Permissions.ReadGroup(group, saved);
+			foreach (string identity : saved)
+				people += identity + ", ";
+
+			if (people.IsEmpty())
+				people = "нет, ";
+
+			text += GroupTitle(group) + ": " + people.Substring(0, people.Length() - 2) + "; ";
+		}
+
+		return text;
+	}
+
+	protected string GroupTitle(string group)
+	{
+		switch (group)
+		{
+			case SW_Permissions.OWNERS: return "Владелец";
+			case SW_Permissions.HEAD_ADMINS: return "Главный админ (headadmin)";
+			case SW_Permissions.ADMINS: return "Админ (admin)";
+			case SW_Permissions.JUNIOR_ADMINS: return "Младший админ (junioradmin)";
+			case SW_Permissions.HEAD_GAME_MASTERS: return "Главный ивентолог (headgm)";
+			case SW_Permissions.GAME_MASTERS: return "Ивентолог (gm)";
+			case SW_Permissions.JUNIOR_GAME_MASTERS: return "Младший ивентолог (juniorgm)";
+			case SW_Permissions.CAPTAINS: return "Капитан (captain)";
+		}
+
+		return group;
+	}
+
+	override ref ScrServerCmdResult OnChatClientExecution(array<string> argv, int playerId)
+	{
+		return ScrServerCmdResult(string.Empty, EServerCmdResultType.OK);
+	}
+
+	override ref ScrServerCmdResult OnRCONExecution(array<string> argv)
+	{
+		return ScrServerCmdResult("Use the chat", EServerCmdResultType.ERR);
+	}
+
+	override ref ScrServerCmdResult OnUpdate()
+	{
+		return ScrServerCmdResult(string.Empty, EServerCmdResultType.OK);
+	}
+}

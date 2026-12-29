@@ -1,0 +1,42 @@
+//! One playable role. Roles are listed in the game mode prefab, not in code.
+[BaseContainerProps()]
+class SW_RoleDefinition
+{
+	[Attribute("", desc: "Key used by the #swrole command")]
+	string m_sKey;
+
+	[Attribute("", desc: "Loadout name in the loadout manager")]
+	string m_sLoadoutName;
+
+	[Attribute("", desc: "Name of the spawn point entity in the world")]
+	string m_sSpawnPointName;
+
+	[Attribute("", desc: "Corps of this specialization, empty for cadets")]
+	string m_sCorps;
+
+	[Attribute(desc: "Roles a captain may move a player here from, empty means only an admin with force")]
+	ref array<string> m_aFromRoles;
+
+	[Attribute("0", desc: "Most players that can hold this role, 0 means no limit")]
+	int m_iLimit;
+
+	[Attribute(params: "et", desc: "Items this role may take from an arsenal, empty means nothing")]
+	ref array<ResourceName> m_aArsenalItems;
+
+	[Attribute("", desc: "Name of the role shown to players")]
+	string m_sTitle;
+
+	[Attribute("", desc: "What to do next, shown in the welcome window")]
+	string m_sHint;
+
+	[Attribute("", desc: "Title of the commander of this role, empty means the role has none")]
+	string m_sCommanderTitle;
+
+	[Attribute("", params: "et", desc: "Pauldron the commander gets, empty keeps the usual one")]
+	ResourceName m_sCommanderPauldron;
+
+	bool CanComeFrom(string roleKey)
+	{
+		return m_aFromRoles && m_aFromRoles.Contains(roleKey);
+	}
+}

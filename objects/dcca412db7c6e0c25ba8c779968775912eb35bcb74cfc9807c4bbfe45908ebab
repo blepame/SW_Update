@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{45A39DC1B2F967F3}Assets/Characters/SW_TK/Medic/Data/SW_TK_Medic_Cloth.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

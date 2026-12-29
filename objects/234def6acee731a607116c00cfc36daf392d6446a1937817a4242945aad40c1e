@@ -1,0 +1,311 @@
+SCR_Faction : "{5EB46557DF2AA24F}Configs/Factions/US.conf" {
+ FactionKey "SW_IMP"
+ UIInfo SCR_FactionUIInfo "{528C961236B7DCD3}" {
+  Name "Galactic Empire"
+  m_sNameUpper "GALACTIC EMPIRE"
+ }
+ m_aEntityCatalogs {
+  SCR_EntityCatalogMultiList "{5C68A0EEB3F124F9}" {
+   m_aMultiLists {
+    SCR_EntityCatalogMultiListEntry "{8F9A135749C7970A}" {
+     m_sIdentifier "SW_Empire"
+     m_aEntities {
+        SCR_EntityCatalogInventoryItem "{5A11C0DE00000140}" {
+         m_sEntityPrefab "{5A11C0DE00000124}Prefabs/Characters/HeadGear/SW_Helmet_TK_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE00000141}" {
+           m_eItemType HEADWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE00000142}" {
+         m_sEntityPrefab "{5A11C0DE00000051}Prefabs/Characters/HeadGear/SW_Helmet_Trooper_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE00000143}" {
+           m_eItemType HEADWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE00000144}" {
+         m_sEntityPrefab "{5A11C0DE00000120}Prefabs/Characters/Uniforms/SW_TK_Jacket_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE00000145}" {
+           m_eItemType TORSO
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE00000146}" {
+         m_sEntityPrefab "{5A11C0DE00000121}Prefabs/Characters/Uniforms/SW_TK_Pants_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE00000147}" {
+           m_eItemType LEGS
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE00000148}" {
+         m_sEntityPrefab "{5A11C0DE00000122}Prefabs/Characters/Footwear/SW_TK_Boots_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE00000149}" {
+           m_eItemType FOOTWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE0000014A}" {
+         m_sEntityPrefab "{5A11C0DE00000123}Prefabs/Characters/Handwear/SW_TK_Gloves_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE0000014B}" {
+           m_eItemType HANDWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE0000015C}" {
+         m_sEntityPrefab "{5A11C0DE00000156}Prefabs/Characters/Pauldrons/SW_TK_Pauldron_Black_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE0000015D}" {
+           m_eItemType TORSO
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE0000015E}" {
+         m_sEntityPrefab "{5A11C0DE00000157}Prefabs/Characters/Pauldrons/SW_TK_Pauldron_Orange_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE0000015F}" {
+           m_eItemType TORSO
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE00000193}" {
+         m_sEntityPrefab "{5A11C0DE00000191}Prefabs/Characters/Pauldrons/SW_TK_Pauldron_Blue_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE00000194}" {
+           m_eItemType TORSO
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001A0}" {
+         m_sEntityPrefab "{5A11C0DE00000195}Prefabs/Characters/Uniforms/SW_TK_Medic_Jacket_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001A1}" {
+           m_eItemType TORSO
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001A2}" {
+         m_sEntityPrefab "{5A11C0DE00000196}Prefabs/Characters/Uniforms/SW_TK_Medic_Pants_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001A3}" {
+           m_eItemType LEGS
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001A4}" {
+         m_sEntityPrefab "{5A11C0DE00000197}Prefabs/Characters/Footwear/SW_TK_Medic_Boots_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001A5}" {
+           m_eItemType FOOTWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001A6}" {
+         m_sEntityPrefab "{5A11C0DE00000198}Prefabs/Characters/Handwear/SW_TK_Medic_Gloves_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001A7}" {
+           m_eItemType HANDWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001B4}" {
+         m_sEntityPrefab "{5A11C0DE000001AD}Prefabs/Characters/Uniforms/SW_TK_Pilot_Pants_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001B5}" {
+           m_eItemType LEGS
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001B6}" {
+         m_sEntityPrefab "{5A11C0DE000001AE}Prefabs/Characters/Footwear/SW_TK_Pilot_Boots_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001B7}" {
+           m_eItemType FOOTWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001B8}" {
+         m_sEntityPrefab "{5A11C0DE000001AF}Prefabs/Characters/Handwear/SW_TK_Pilot_Gloves_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001B9}" {
+           m_eItemType HANDWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001BA}" {
+         m_sEntityPrefab "{5A11C0DE000001B0}Prefabs/Characters/HeadGear/SW_Helmet_TK_Pilot_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001BB}" {
+           m_eItemType HEADWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001A8}" {
+         m_sEntityPrefab "{5A11C0DE00000199}Prefabs/Characters/HeadGear/SW_Helmet_TK_Medic_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001A9}" {
+           m_eItemType HEADWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001AA}" {
+         m_sEntityPrefab "{5A11C0DE0000019B}Prefabs/Characters/Pauldrons/SW_TK_Pauldron_Green_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001AB}" {
+           m_eItemType TORSO
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001E0}" {
+         m_sEntityPrefab "{1B64DDAB50D0753A}Prefabs/Characters/HeadGear/SW_TK_Cadet_Helmet_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001E1}" {
+           m_eItemType HEADWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001E2}" {
+         m_sEntityPrefab "{129FD93585DA309C}Prefabs/Characters/Uniforms/SW_TK_Cadet_Jacket_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001E3}" {
+           m_eItemType TORSO
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001E4}" {
+         m_sEntityPrefab "{2588DE9E613A7AB8}Prefabs/Characters/Uniforms/SW_TK_Cadet_Pants_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001E5}" {
+           m_eItemType LEGS
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001E6}" {
+         m_sEntityPrefab "{10F13F577EEFBD4F}Prefabs/Characters/Belts/SW_TK_Cadet_Belt_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001E7}" {
+           m_eItemType TORSO
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001E8}" {
+         m_sEntityPrefab "{7084DBCCBA354E52}Prefabs/Characters/Footwear/SW_TK_Cadet_Boots_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001E9}" {
+           m_eItemType FOOTWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE000001EA}" {
+         m_sEntityPrefab "{3C9CBB6AB055E42E}Prefabs/Characters/Handwear/SW_TK_Cadet_Gloves_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE000001EB}" {
+           m_eItemType HANDWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE0000014C}" {
+         m_sEntityPrefab "{5A11C0DE00000080}Prefabs/Characters/HeadGear/SW_Helmet_Scout_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE0000014D}" {
+           m_eItemType HEADWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE0000014E}" {
+         m_sEntityPrefab "{7BF76D3A391469A2}Prefabs/Characters/Uniforms/SW_Scout_Jacket_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE0000014F}" {
+           m_eItemType TORSO
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE00000150}" {
+         m_sEntityPrefab "{AE66A97092D9CDC8}Prefabs/Characters/Uniforms/SW_Scout_Pants_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE00000151}" {
+           m_eItemType LEGS
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE00000152}" {
+         m_sEntityPrefab "{C1AB82C18A3FAC7C}Prefabs/Characters/Footwear/SW_Scout_Boots_01.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE00000153}" {
+           m_eItemType FOOTWEAR
+           m_iSupplyCost 0
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE00000113}" {
+         m_sEntityPrefab "{5A11C0DE00000100}Prefabs/Weapons/SW_Weapon_DLT19.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE00000114}" {
+           m_eItemMode WEAPON
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5A11C0DE00000115}" {
+         m_sEntityPrefab "{5A11C0DE00000101}Prefabs/Weapons/SW_Magazine_DLT19.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{5A11C0DE00000116}" {
+           m_eItemMode AMMUNITION
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{5F5C63CF7AA1D5F1}" {
+         m_sEntityPrefab "{321FBB4C0FD6B6A6}Prefabs/Weapons/SW_Weapon_E11.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{9936BD824B05FB9A}" {
+           m_eItemMode WEAPON
+          }
+         }
+        }
+        SCR_EntityCatalogInventoryItem "{BA9610D44EDECA67}" {
+         m_sEntityPrefab "{6AF2504F0F8383E6}Prefabs/Weapons/SW_Magazine_E11.et"
+         m_aEntityDataList {
+          SCR_ArsenalItem "{21B5972600528169}" {
+           m_eItemMode AMMUNITION
+          }
+         }
+        }
+     }
+    }
+   }
+  }
+ }
+}

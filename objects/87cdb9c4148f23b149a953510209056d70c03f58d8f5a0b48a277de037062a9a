@@ -1,0 +1,14 @@
+GameProject {
+ ID "SW_Empire_MVP"
+ GUID "AF91BBF7B318AB4E"
+ TITLE "SW_Empire_MVP"
+ Dependencies {
+  "58D0FB3206B6F859"
+ }
+ Configurations {
+  GameProjectConfig PC {
+  }
+  GameProjectConfig HEADLESS {
+  }
+ }
+}

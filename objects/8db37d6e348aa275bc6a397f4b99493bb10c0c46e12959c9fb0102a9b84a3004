@@ -1,0 +1,5 @@
+MatPBRBasic {
+ SurfaceProperties "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+ BCRMap "{CACFA8ACEA546040}Assets/Items/SW_Binoculars_01/Data/SW_Binoculars_01_Body_BCR.edds"
+ NMOMap "{F217133E332332DE}Assets/Items/SW_Binoculars_01/Data/SW_Binoculars_01_Body_NMO.edds"
+}

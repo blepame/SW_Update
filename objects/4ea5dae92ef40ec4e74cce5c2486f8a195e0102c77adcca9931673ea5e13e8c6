@@ -1,0 +1,28 @@
+GenericEntity : "{DAAFD15478BDE1C3}Prefabs/Characters/Footwear/CombatBoots_US_01.et" {
+ ID "E5CB43BE423BFD06"
+ components {
+  InventoryItemComponent "{5244C46AD695742D}" {
+   Attributes SCR_ItemAttributeCollection "{52C8D60112379774}" {
+    ItemDisplayName UIInfo "{52C8D6011199206B}" {
+     Name "Сапоги кадета"
+     Description "Имперская академия. Сапоги кадета."
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{56EE962D7EEA431E}" {
+      PreviewModel "{CA3EDB8F20C25DA8}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Boots_01_item.xob"
+     }
+    }
+   }
+  }
+  MeshObject "{5244C34DEE7DBFB4}" {
+   Object "{CA3EDB8F20C25DA8}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Boots_01_item.xob"
+  }
+  BaseLoadoutClothComponent "{5244C34DEE7DBFB2}" {
+   OverrideMeshesToHide {
+    "Foot_L" "Foot_R" "CalfLower_L" "CalfLower_R"
+   }
+   WornModel "{730F8AAAE1ACC470}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Boots_01.xob"
+   ItemModel "{CA3EDB8F20C25DA8}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Boots_01_item.xob"
+  }
+ }
+}

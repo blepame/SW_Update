@@ -1,0 +1,41 @@
+GameEntity : "{C7861F11D5334C0E}Prefabs/Characters/Uniforms/Jacket_US_BDU.et" {
+ ID "42BB62223AF4EF4D"
+ components {
+  SCR_UniversalInventoryStorageComponent "{5222CB01D5B9A306}" {
+   Attributes SCR_ItemAttributeCollection "{5222CB01245CDF32}" {
+    ItemDisplayName UIInfo "{5222CB0109A04AB2}" {
+     Name "Куртка кадета"
+     Description "Имперская академия. Куртка кадета."
+    }
+    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
+     Weight 1
+     ItemVolume 5000
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{555292467DA11B7C}" {
+      PreviewModel "{B65A9427C744EB93}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Jacket_01.xob"
+     }
+    }
+   }
+   MaxCumulativeVolume 3500
+   MaxItemSize 30 30 30
+   m_fMaxWeight 15
+  }
+  MeshObject "{5104869D194C6262}" {
+   Object "{8CF871493BBEF07E}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Jacket_01_item.xob"
+  }
+  BaseLoadoutClothComponent "{5104869D194C627A}" {
+   Slots {
+    LoadoutSlotInfo DummyBelt {
+     Prefab ""
+    }
+   }
+   WornModel "{B65A9427C744EB93}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Jacket_01.xob"
+   DeflatedModel "{B65A9427C744EB93}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Jacket_01.xob"
+   OverrideMeshesToHide {
+    "Torso" "Arm_L" "Arm_R" "ArmUpper_L" "ArmUpper_R"
+   }
+   ItemModel "{8CF871493BBEF07E}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Jacket_01_item.xob"
+  }
+ }
+}

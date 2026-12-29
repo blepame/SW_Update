@@ -1,0 +1,9 @@
+SCR_FactionManager : "{A242612865F2A48E}Prefabs/MP/Managers/Factions/FactionManager_Base.et" {
+ ID "56B2B4776E6E4499"
+ Factions {
+  SCR_Faction "{9DD05505DC2112EB}" : "{7495FAE8D2794C1F}Configs/Factions/SW_REB.conf" {
+  }
+  SCR_Faction "{5A11C0DE00000010}" : "{5A11C0DE00000001}Configs/Factions/SW_IMP.conf" {
+  }
+ }
+}

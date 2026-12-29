@@ -1,0 +1,26 @@
+GenericEntity : "{11B9CC1FB4AEE740}Prefabs/Weapons/Magazines/Magazine_556x45_STANAG_30rnd_Base.et" {
+ ID "17A4E644B9209222"
+ components {
+  InventoryMagazineComponent "{51EED12B803954CC}" {
+   Attributes SCR_ItemAttributeCollection "{51EED12B86960275}" {
+    ItemDisplayName UIInfo "{51FEE38527BFEA5B}" {
+     Name "E-11 Energy Cell"
+    }
+   }
+  }
+  SCR_MagazineComponent "{CA6BE4D6B4DAFD69}" {
+   MagazineWell SW_MagazineWellE11 "{0CADF6F45DEE8726}" {
+   }
+   UIInfo MagazineUIInfo "{57126733AA401586}" {
+    Name "E-11 Energy Cell"
+   }
+   AmmoConfig "{A936C2646DD15BE9}Configs/SW/SW_Ammo_E11.conf"
+   AmmoMapping {
+    0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   }
+  }
+  MeshObject "{CA6BE4D6A23F8EF0}" {
+   Object "{A0D5717388DC96A4}Assets/Weapons/SW_E11/SW_E11_Cell.xob"
+  }
+ }
+}

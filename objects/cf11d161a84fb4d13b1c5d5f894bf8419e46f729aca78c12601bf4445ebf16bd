@@ -1,0 +1,5 @@
+MatPBRBasic {
+ SurfaceProperties "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+ BCRMap "{B7148D3650AC6F48}Assets/Weapons/SW_E11/Data/SW_E11_Body_BCR.edds"
+ NMOMap "{8FCC36A489DB3DD6}Assets/Weapons/SW_E11/Data/SW_E11_Body_NMO.edds"
+}

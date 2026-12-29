@@ -1,0 +1,5 @@
+SCR_FactionPlayerLoadout : "{CD2D7DE9699701DB}Configs/Loadouts/US/Regular/Loadout_US_Base.conf" {
+ m_sLoadoutName "SpecMedic"
+ m_sLoadoutResource "{5A11C0DE00000082}Prefabs/Characters/IMP/SW_Character_IMP_SpecMedic.et"
+ m_sAffiliatedFaction "SW_IMP"
+}

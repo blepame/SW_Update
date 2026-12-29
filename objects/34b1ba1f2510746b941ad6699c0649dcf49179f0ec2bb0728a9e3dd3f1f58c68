@@ -1,0 +1,58 @@
+SCR_ChimeraCharacter : "{2F912ED6E399FF47}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Unarmed.et" {
+ ID "520EC961A090BBD5"
+ components {
+  SCR_InventoryStorageManagerComponent "{520EA1D2DB118DE5}" {
+   InitialInventoryItems {
+    ItemsInitConfigurationItem "{5A11C0DE00000136}" {
+     TargetStorage "Pants/SW_TK_Cadet_Pants_01.et"
+     PrefabsToSpawn {
+      "{73950FBA2D7DB5C5}Prefabs/Items/Equipment/Radios/Radio_ANPRC68.et" "{61D4F80E49BF9B12}Prefabs/Items/Equipment/Compass/Compass_SY183.et" "{922F95F91943F69A}Prefabs/Items/Equipment/Maps/Map_Paper_01/PaperMap_01_folded_US.et" "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et" "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_US_01.et" "{D70216B1B2889129}Prefabs/Items/Medicine/Tourniquet_01/Tourniquet_US_01.et" "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et" "{6E35D94130954509}Prefabs/Items/Equipment/Accessories/ETool_ALICE/ETool_ALICE_FreeRoamBuilding_Gadget.et" "{EC9BDA3D9DDD8795}Prefabs/Weapons/Flares/FlareStarParachute_M127A1_white.et" "{EC9BDA3D9DDD8795}Prefabs/Weapons/Flares/FlareStarParachute_M127A1_white.et" "{3A421547BC29F679}Prefabs/Items/Equipment/Flashlights/Flashlight_MX991/Flashlight_MX991.et"
+     }
+    }
+   }
+  }
+  SCR_CharacterInventoryStorageComponent "{520EA1D2DB118DAC}" {
+   components {
+    SCR_EquipmentStorageComponent "{56B49DA9722B635D}" {
+     InitialStorageSlots {
+      SCR_EquipmentStorageSlot BinocularSlot {
+       Prefab "{13D20A5B332FA64D}Prefabs/Items/SW_Binoculars_01.et"
+      }
+     }
+    }
+   }
+  }
+  SCR_CharacterFactionAffiliationComponent "{520EC961FB0A2E90}" {
+   "faction affiliation" "SW_IMP"
+  }
+  BaseLoadoutManagerComponent "{520EA1D2DB11821E}" {
+   Slots {
+    LoadoutSlotInfo Jacket {
+     Prefab "{129FD93585DA309C}Prefabs/Characters/Uniforms/SW_TK_Cadet_Jacket_01.et"
+    }
+    LoadoutSlotInfo Pants {
+     Prefab "{2588DE9E613A7AB8}Prefabs/Characters/Uniforms/SW_TK_Cadet_Pants_01.et"
+    }
+    SCR_FeetLoadoutSlotInfo Boots {
+     Prefab "{7084DBCCBA354E52}Prefabs/Characters/Footwear/SW_TK_Cadet_Boots_01.et"
+    }
+    LoadoutSlotInfo HandWear {
+     Prefab "{3C9CBB6AB055E42E}Prefabs/Characters/Handwear/SW_TK_Cadet_Gloves_01.et"
+    }
+    LoadoutSlotInfo ArmoredVest {
+     Prefab ""
+    }
+    LoadoutSlotInfo Vest {
+     Prefab "{10F13F577EEFBD4F}Prefabs/Characters/Belts/SW_TK_Cadet_Belt_01.et"
+    }
+    LoadoutSlotInfo SW_Shoulder {
+     AreaType SW_LoadoutShoulderArea "{5A11C0DE00000167}" {
+     }
+    }
+    LoadoutSlotInfo Hat {
+     Prefab "{1B64DDAB50D0753A}Prefabs/Characters/HeadGear/SW_TK_Cadet_Helmet_01.et"
+    }
+   }
+  }
+ }
+}

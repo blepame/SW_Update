@@ -1,0 +1,31 @@
+GenericEntity : "{5A11C0DE00000137}Prefabs/Props/SW_WardrobeBox.et" {
+ ID "56F2C6D6F7C6DAFA"
+ components {
+  SCR_EditableSystemComponent "{5A11C0DE00000139}" : "{996046FE206C699A}Prefabs/Editor/Components/Default_SCR_EditableEntityComponent.ct" {
+   m_EntityType SYSTEM
+   m_UIInfo SCR_EditableEntityUIInfo "{5298E609432D192D}" {
+    Name "Имперский гардероб"
+    Icon "{EA975C03DF5422AD}UI/Textures/Editor/EditableEntities/Systems/EditableEntity_System_Arsenal.edds"
+    m_aAuthoredLabels {
+     280 1001 20100
+    }
+   }
+   m_Flags 773
+  }
+  SCR_PreviewEntityComponent "{5A11C0DE0000013A}" : "{6CADA7A88A6265FD}Prefabs/Editor/Components/PreviewEntityComponentClass.ct" {
+   m_bRuntime 0
+   m_aEntries {
+    SCR_BasePreviewEntry "{5A11C0DE0000013B}" {
+     m_iParentID -1
+     m_Mesh "{0D22E1FA69900CBE}Assets/Props/SW_Crate_Imperial/SW_Crate_Imperial.xob"
+     m_Flags 0
+     m_Shape MESH
+     m_iPivotID ""
+     m_vScale 1 1 1
+     m_vPosition 0 0 0
+     m_vAngles 0 0 0
+    }
+   }
+  }
+ }
+}

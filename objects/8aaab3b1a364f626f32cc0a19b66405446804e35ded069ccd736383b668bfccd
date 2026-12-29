@@ -1,0 +1,13 @@
+SCR_EditableEntityCore {
+ m_EntityLabels {
+  SCR_EditableEntityCoreLabelSetting "{5A11C0DE0000007B}" {
+   m_Info SCR_UIInfo "{5A11C0DE0000007C}" {
+    Name "The Lights of Empire"
+    Icon "{4C1117CF031AA1E0}UI/Textures/MainMenu/Icons/modIcon_64x_UI.edds"
+   }
+   m_Order -2
+   m_LabelType 20100
+   m_LabelGroupType CONTENT
+  }
+ }
+}

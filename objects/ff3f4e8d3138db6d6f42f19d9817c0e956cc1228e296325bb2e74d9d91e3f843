@@ -1,0 +1,47 @@
+MetaFileClass {
+ Name "{D514F8FDCC1EA575}Assets/Characters/SW_TK/Suit/SW_TK_Boots_01.xob"
+ Configurations {
+  FBXResourceClass PC {
+   ExportSkinning 1
+   MaterialAssigns {
+    MaterialAssignClass "{6B350023087DD884}" {
+     SourceMaterial "SW_TK_Suit"
+     AssignedMaterial "{E2F9C69BCADF30BB}Assets/Characters/SW_TK/Suit/Data/SW_TK_Suit.emat"
+    }
+    MaterialAssignClass "{F84F970A76D9D54B}" {
+     SourceMaterial "SW_TK_Trim"
+     AssignedMaterial "{5595649B082A9E19}Assets/Characters/SW_TK/Suit/Data/SW_TK_Trim.emat"
+    }
+   }
+   MeshParams {
+    MeshParam SW_TK_Boots_01 {
+    }
+   }
+   Common TXOCommonClass "{6B35002304AB9474}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.1.2"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{6B35002304AB95D5}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{6B35002304AB95F9}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{6B35002304AB9595}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{6B35002304AB95B7}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{6B35002304AB9552}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

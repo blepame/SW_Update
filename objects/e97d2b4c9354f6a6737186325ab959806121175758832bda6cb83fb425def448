@@ -1,0 +1,5 @@
+MatPBRBasic {
+ SurfaceProperties "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+ BCRMap "{1D7FBDD706E2DD90}Assets/Props/SW_Crate_Imperial/Data/SW_Crate_Imperial_Decal_BCR.edds"
+ NMOMap "{25A70645DF958F0E}Assets/Props/SW_Crate_Imperial/Data/SW_Crate_Imperial_Decal_NMO.edds"
+}

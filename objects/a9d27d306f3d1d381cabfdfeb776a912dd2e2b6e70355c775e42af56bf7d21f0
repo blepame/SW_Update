@@ -1,0 +1,25 @@
+GenericEntity : "{DAAFD15478BDE1C3}Prefabs/Characters/Footwear/CombatBoots_US_01.et" {
+ ID "51A4D7EC51788198"
+ components {
+  InventoryItemComponent "{5244C46AD695742D}" {
+   Attributes SCR_ItemAttributeCollection "{52C8D60112379774}" {
+    ItemDisplayName UIInfo "{52C8D6011199206B}" {
+     Name "Сапоги медика"
+     Description "Форма имперского медика"
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{56EE962D7EEA431E}" {
+      PreviewModel "{1D7BFFBED6DE90C6}Assets/Characters/SW_TK/Medic/SW_TK_Medic_Boots_01_item.xob"
+     }
+    }
+   }
+  }
+  MeshObject "{5244C34DEE7DBFB4}" {
+   Object "{1D7BFFBED6DE90C6}Assets/Characters/SW_TK/Medic/SW_TK_Medic_Boots_01_item.xob"
+  }
+  BaseLoadoutClothComponent "{5244C34DEE7DBFB2}" {
+   WornModel "{0269C4B1012CB4F0}Assets/Characters/SW_TK/Medic/SW_TK_Medic_Boots_01.xob"
+   ItemModel "{1D7BFFBED6DE90C6}Assets/Characters/SW_TK/Medic/SW_TK_Medic_Boots_01_item.xob"
+  }
+ }
+}

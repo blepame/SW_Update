@@ -1,0 +1,7 @@
+// Own magazine well: only DLT-19 power packs fit the heavy blaster.
+class SW_MagazineWellDLT19Class {}
+SW_MagazineWellDLT19Class SW_MagazineWellDLT19Source;
+
+class SW_MagazineWellDLT19 : BaseMagazineWell
+{
+}

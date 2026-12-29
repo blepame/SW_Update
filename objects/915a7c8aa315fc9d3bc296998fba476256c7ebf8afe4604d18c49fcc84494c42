@@ -1,0 +1,71 @@
+GameEntity : "{EC0071079B219026}Prefabs/Characters/Core/Headgear_Helmet_Base.et" {
+ ID "5A11C0DE00000080"
+ components {
+  MeshObject "{5112706CD4157AE0}" {
+   Object "{1F58D9E42BB3E6AE}Assets/Characters/SW_Scout/Helmet/SW_Helmet_Scout_01_item.xob"
+  }
+  SCR_ArmorDamageManagerComponent "{5E208A6BCC801EAE}" {
+   "Additional hit zones" {
+    SCR_ArmorHitZone helmet {
+     ColliderNames {
+      "UTM_SW_Helmet_Scout_01"
+     }
+    }
+   }
+  }
+  SCR_HeadgearInventoryItemComponent "{5244E4431E28A759}" {
+   Attributes SCR_ItemAttributeCollection "{5244E4431DA56D64}" {
+    ItemDisplayName UIInfo "{5244E443130B31B9}" {
+     Name "Шлем разведчика"
+     Description "Шлем имперского разведчика"
+    }
+    ItemPhysAttributes ItemPhysicalAttributes "{52C8D601FF1548C9}" {
+     Weight 1.5
+     SizeSetupStrategy Manual
+     ItemDimensions 25 30 28
+     ItemVolume 2500
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{52D2D35767351900}" {
+      CameraDistanceToItem 1.5
+      CameraOffset 0 -0.02 0
+      PreviewWornModel 0
+     }
+    }
+   }
+  }
+  SCR_ItemOutfitFactionComponent "{618AD7BB075F1045}" {
+   m_OutfitDataHolder SCR_OutfitFactionDataHolder "{61A8D96650B5696D}" {
+    m_aOutfitFactionData {
+     SCR_OutfitFactionData "{61A8D96650441EDE}" {
+      m_AffiliatedFactionKey "SW_IMP"
+      m_iOutfitFactionValue 15
+     }
+    }
+   }
+  }
+  SCR_SoundDataComponent "{5B18D20B1F8073E0}" {
+   m_aAudioSourceConfiguration {
+    SCR_AudioSourceConfiguration "{5B18D20930D9E274}" {
+     m_sSoundProject "{0737072109E39224}Sounds/Items/_SharedData/Drop/Items_Drop_Helmet.acp"
+    }
+   }
+  }
+  BaseLoadoutClothComponent "{5112706CD4157AF8}" {
+   AreaType LoadoutHeadCoverArea "{5A68DCDCC87D9EB5}" {
+   }
+   WornModel "{A21EF353F29EA6F5}Assets/Characters/SW_Scout/Helmet/SW_Helmet_Scout_01.xob"
+   ItemModel "{1F58D9E42BB3E6AE}Assets/Characters/SW_Scout/Helmet/SW_Helmet_Scout_01_item.xob"
+   SoundInt 110
+  }
+  ActionsManagerComponent "{5112706CD4157AC9}" {
+   ActionContexts {
+    UserActionContext "{5112706CD4157AF3}" {
+     Position PointInfo "{5112706CD4157AF0}" {
+      Offset 0 0.1 0
+     }
+    }
+   }
+  }
+ }
+}

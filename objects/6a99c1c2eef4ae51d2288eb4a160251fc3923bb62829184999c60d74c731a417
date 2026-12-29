@@ -1,0 +1,35 @@
+GameEntity : "{604BB72BE8E023C2}Prefabs/Characters/Uniforms/Pants_US_BDU.et" {
+ ID "521AC0404EA16568"
+ components {
+  SCR_UniversalInventoryStorageComponent "{5222CB01D5B9A306}" {
+   Attributes SCR_ItemAttributeCollection "{5222CB01245CDF32}" {
+    ItemDisplayName UIInfo "{5222CB0109A04AB2}" {
+     Name "Броня штурмовика (ноги)"
+     Description "Комплект брони имперского штурмовика"
+    }
+    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
+     Weight 2
+     ItemVolume 4000
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{555292467DA11B7C}" {
+      PreviewModel "{8420E15D832FC1D6}Assets/Characters/SW_TK/Suit/SW_TK_Pants_01.xob"
+     }
+    }
+   }
+   MaxCumulativeVolume 2500
+   MaxItemSize 30 30 30
+   m_fMaxWeight 12
+  }
+  MeshObject "{5104869D194C6262}" {
+   Object "{8A76858546B796FF}Assets/Characters/SW_TK/Suit/SW_TK_Pants_01_item.xob"
+  }
+  BaseLoadoutClothComponent "{5104869D194C627A}" {
+   WornModel "{8420E15D832FC1D6}Assets/Characters/SW_TK/Suit/SW_TK_Pants_01.xob"
+   OverrideMeshesToHide {
+    "Buttocks" "Thigh_L" "Thigh_R" "Leg_L" "Leg_R" "Groin" "Calf_L" "Calf_R" "CalfLower_L" "CalfLower_R" "Torso" "Arm_L" "Arm_R" "ArmUpper_L" "ArmUpper_R"
+   }
+   ItemModel "{8A76858546B796FF}Assets/Characters/SW_TK/Suit/SW_TK_Pants_01_item.xob"
+  }
+ }
+}

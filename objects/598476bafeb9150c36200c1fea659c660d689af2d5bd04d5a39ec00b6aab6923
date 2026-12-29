@@ -1,0 +1,125 @@
+//! Clothing slot for a pauldron worn over the armour. Character prefabs name it SW_Shoulder.
+class SW_LoadoutShoulderArea : LoadoutAreaType
+{
+}
+
+//! Server only: puts a pauldron on a character or takes it off.
+class SW_Pauldron
+{
+	protected static const string SLOT_NAME = "SW_Shoulder";
+	protected static const int REPLACE_DELAY_MS = 500;
+
+	static void Wear(IEntity body, ResourceName pauldron)
+	{
+		if (!body || pauldron.IsEmpty())
+			return;
+
+		IEntity worn = GetWorn(body);
+		if (!worn)
+		{
+			Spawn(body, pauldron);
+			return;
+		}
+
+		if (IsPrefab(worn, pauldron))
+			return;
+
+		// The slot is free only after the old one is gone.
+		GetManager(body).TryDeleteItem(worn);
+		GetGame().GetCallqueue().CallLater(Spawn, REPLACE_DELAY_MS, false, body, pauldron);
+	}
+
+	//! Takes off only this pauldron, any other one was the player's own choice.
+	static void TakeOff(IEntity body, ResourceName pauldron)
+	{
+		if (!body || pauldron.IsEmpty())
+			return;
+
+		IEntity worn = GetWorn(body);
+		if (worn && IsPrefab(worn, pauldron))
+			GetManager(body).TryDeleteItem(worn);
+	}
+
+	protected static void Spawn(IEntity body, ResourceName pauldron)
+	{
+		if (!body)
+			return;
+
+		SCR_CharacterInventoryStorageComponent storage = GetStorage(body);
+		SCR_InventoryStorageManagerComponent manager = GetManager(body);
+		if (!storage || !manager)
+			return;
+
+		for (int i = 0; i < storage.GetSlotsCount(); i++)
+		{
+			LoadoutSlotInfo slot = LoadoutSlotInfo.Cast(storage.GetSlot(i));
+			if (!slot || slot.GetSourceName() != SLOT_NAME)
+				continue;
+
+			if (!slot.GetAttachedEntity() && !manager.TrySpawnPrefabToStorage(pauldron, storage, i))
+				Print("SW: cannot put on " + pauldron, LogLevel.WARNING);
+
+			return;
+		}
+	}
+
+	protected static IEntity GetWorn(notnull IEntity body)
+	{
+		SCR_CharacterInventoryStorageComponent storage = GetStorage(body);
+		if (!storage || !GetManager(body))
+			return null;
+
+		return storage.GetClothFromArea(SW_LoadoutShoulderArea);
+	}
+
+	protected static bool IsPrefab(notnull IEntity item, ResourceName prefab)
+	{
+		return item.GetPrefabData() && item.GetPrefabData().GetPrefabName() == prefab;
+	}
+
+	protected static SCR_CharacterInventoryStorageComponent GetStorage(notnull IEntity body)
+	{
+		return SCR_CharacterInventoryStorageComponent.Cast(body.FindComponent(SCR_CharacterInventoryStorageComponent));
+	}
+
+	protected static SCR_InventoryStorageManagerComponent GetManager(notnull IEntity body)
+	{
+		return SCR_InventoryStorageManagerComponent.Cast(body.FindComponent(SCR_InventoryStorageManagerComponent));
+	}
+}
+
+//! Adds the row of the slot to the inventory screen, below the jacket.
+//! Done in script so that the vanilla InventoryUI.conf stays untouched.
+//! The attribute must be repeated here: without it the game cannot load the config and the inventory, arsenal and wardrobe open empty.
+[BaseContainerProps(configRoot: true)]
+modded class SCR_InventoryConfig
+{
+	protected static const ResourceName SW_SHOULDER_ICON = "{38968D9D6BE9C6DC}UI/Textures/InventoryIcons/InventorySlot_vest.edds";
+	protected ref SCR_LoadoutArea m_SW_ShoulderRow;
+
+	//------------------------------------------------------------------------------------------------
+	override int GetValidLoaddoutAreas(notnull inout array<SCR_LoadoutArea> validLoadoutAreas)
+	{
+		super.GetValidLoaddoutAreas(validLoadoutAreas);
+
+		if (!m_SW_ShoulderRow)
+		{
+			m_SW_ShoulderRow = new SCR_LoadoutArea();
+			m_SW_ShoulderRow.m_LoadoutArea = new SW_LoadoutShoulderArea();
+			m_SW_ShoulderRow.m_sIcon = SW_SHOULDER_ICON;
+		}
+
+		int index = validLoadoutAreas.Count();
+		foreach (int i, SCR_LoadoutArea area : validLoadoutAreas)
+		{
+			if (LoadoutJacketArea.Cast(area.m_LoadoutArea))
+			{
+				index = i + 1;
+				break;
+			}
+		}
+
+		validLoadoutAreas.InsertAt(m_SW_ShoulderRow, index);
+		return validLoadoutAreas.Count();
+	}
+}

@@ -1,0 +1,15 @@
+//! One rank. Ranks are listed in the game mode prefab from lowest to highest.
+//! The first is the cadet rank, the second is what a trained player starts with.
+//! A rank is RP only and gives no server rights.
+[BaseContainerProps()]
+class SW_RankDefinition
+{
+	[Attribute("", desc: "Key used by the #swrank command")]
+	string m_sKey;
+
+	[Attribute("", desc: "Name shown to players")]
+	string m_sTitle;
+
+	[Attribute("0", desc: "Captains may move players from and to this rank, admins may use any")]
+	bool m_bCaptainCanGrant;
+}

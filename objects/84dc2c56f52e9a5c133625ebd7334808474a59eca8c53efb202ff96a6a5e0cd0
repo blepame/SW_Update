@@ -1,0 +1,14 @@
+SCR_ChimeraCharacter : "{5A11C0DE00000020}Prefabs/Characters/IMP/SW_Character_IMP_Medic.et" {
+ ID "51FA8A5F10E81780"
+ components {
+  SCR_EditableCharacterComponent "{520EA1D2F659C85C}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{5298E609432D192D}" {
+    Name "Имперец: медик"
+    m_sFaction "SW_IMP"
+    m_aAuthoredLabels + {
+     1001 20100
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,23 @@
+//! Player votes can kick, give admin or Game Master rights and restart the world, and the game
+//! also raises kick and ban votes by itself. Everything is denied except choosing a squad leader.
+//! There is no setting to turn them back on.
+modded class SCR_VotingManagerComponent
+{
+	//! Server: every vote, manual or automatic, has to start here.
+	override bool StartVoting(EVotingType type, int startingPlayerID, int value = SCR_VotingBase.DEFAULT_VALUE)
+	{
+		if (type != EVotingType.GROUP_LEADER)
+			return false;
+
+		return super.StartVoting(type, startingPlayerID, value);
+	}
+
+	//! Client: hides the blocked options in menus.
+	override bool IsVotingAvailable(EVotingType type, int value = SCR_VotingBase.DEFAULT_VALUE)
+	{
+		if (type != EVotingType.GROUP_LEADER)
+			return false;
+
+		return super.IsVotingAvailable(type, value);
+	}
+}

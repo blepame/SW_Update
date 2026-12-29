@@ -1,0 +1,6 @@
+MatPBRBasic {
+ Color 1 0.82 0.45 1
+ Emissive 1 0.82 0.45 1
+ EmissiveLV 1
+ CastShadow 0
+}

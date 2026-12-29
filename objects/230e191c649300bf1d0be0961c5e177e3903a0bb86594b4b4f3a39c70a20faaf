@@ -1,0 +1,5 @@
+MatPBRBasic : "{5CDDE2709BA9A5EE}Assets/_BaseMaterials/Characters_MatPBRBasic.emat" {
+ SurfaceProperties "{1ED0756213BE41E4}Common/Materials/Game/PersonalProtection/soft_aramid_6.5mm.gamemat"
+ BCRMap "{06CF213EE79693CB}Assets/Characters/SW_TK/Data/SW_TK_Pauldron_Green_BCR.edds"
+ NMOMap "{3E179AAC3EE1C155}Assets/Characters/SW_TK/Data/SW_TK_Pauldron_Green_NMO.edds"
+}

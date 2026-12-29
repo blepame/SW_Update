@@ -1,0 +1,14 @@
+GenericEntity {
+ ID "5A11C0DE000000A0"
+ components {
+  MeshObject "{5A11C0DE000000A1}" {
+   Object "{F24732FF9E92073B}Assets/Props/SW_ISD_01/SW_ISD_01.xob"
+  }
+  RplComponent "{5A11C0DE000000A2}" {
+   Enabled 1
+  }
+  Hierarchy "{5A11C0DE000000A3}" {
+   Enabled 1
+  }
+ }
+}

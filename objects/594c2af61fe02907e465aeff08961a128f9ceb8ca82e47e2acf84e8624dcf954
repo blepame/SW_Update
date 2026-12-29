@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{4850BB95FF3C74A2}Assets/Items/SW_Binoculars_01/Data/SW_Binoculars_01_Knobs.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -1,0 +1,12 @@
+GenericEntity : "{477A190AF2A17B8A}Prefabs/Characters/Vests/Vest_ALICE/Variants/Vest_ALICE_MG.et" {
+ ID "526492DCB8322C65"
+ components {
+  BaseLoadoutClothComponent "{5312D798A71DFBB1}" {
+   Slots {
+    LoadoutSlotInfo Bayonet {
+     Prefab ""
+    }
+   }
+  }
+ }
+}

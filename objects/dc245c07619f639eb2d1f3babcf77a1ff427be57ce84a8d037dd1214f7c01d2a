@@ -1,0 +1,25 @@
+//! The "eye" ping (double tap on the Game Master key) only for Game Masters,
+//! so ordinary players cannot spam it during events.
+modded class SCR_PingEditorComponent
+{
+	//! Client side: nothing is shown or sent without an unlimited editor.
+	override void SendPing(bool unlimitedOnly = false, vector position = vector.Zero, SCR_EditableEntityComponent target = null)
+	{
+		SCR_EditorManagerEntity manager = GetManager();
+		if (!manager || manager.IsLimited())
+			return;
+
+		super.SendPing(unlimitedOnly, position, target);
+	}
+
+	//! Server side: a ping of a player without rights is not passed on, whatever the client did.
+	override protected void ReceivePing(int reporterID, bool reporterInEditor, SCR_EditableEntityComponent reporterEntity, bool unlimitedOnly, vector position, RplId targetID)
+	{
+#ifndef WORKBENCH
+		if (!SW_Permissions.IsGameMaster(reporterID))
+			return;
+#endif
+
+		super.ReceivePing(reporterID, reporterInEditor, reporterEntity, unlimitedOnly, position, targetID);
+	}
+}

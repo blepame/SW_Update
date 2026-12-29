@@ -1,0 +1,82 @@
+SCR_AIWorld SW_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ components {
+  NavmeshWorldComponent "{5584F30E67F617AD}" {
+   NavmeshSettings NavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60B8A2995A7E8BC2}" {
+     NavmeshFile "{D8EF7131FB31AF97}worlds/GameMaster/Navmeshes/GM_Arland.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5584F30EEFEE1223}" {
+   NavmeshSettings ChimeraNavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60B8A299509CF377}" {
+     NavmeshFile "{A0AEEB1E7EF474FA}worlds/GameMaster/Navmeshes/GM_Arland_vehicles.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5C8C9B750D124A63}" {
+   NavmeshSettings NavmeshWorld "{5C8C9B750B60C6E2}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{5C90B7788942D4B8}" {
+     NavmeshFile "{804386FFEB7B7EFD}worlds/MP/Navmeshes/LowResArland.nmn"
+    }
+   }
+  }
+ }
+ coords 125 1 120
+}
+SCR_FactionManager SW_FactionManager : "{5A11C0DE00000004}Prefabs/Managers/SW_FactionManager.et" {
+ coords 121 1 120
+}
+PerceptionManager SW_PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 126 1 120
+}
+SCR_BaseGameMode SW_GameMode : "{5A11C0DE00000023}Prefabs/Managers/SW_GameMode.et" {
+ coords 120 1 120
+}
+RadioManagerEntity SW_RadioManager : "{B8E09FAB91C4ECCD}Prefabs/Systems/Radio/RadioManager.et" {
+ coords 123 1 120
+}
+ScriptedChatEntity SW_ChatEntity : "{F69BC912AC8236F9}Prefabs/MP/ScriptedChatEntity.et" {
+ coords 124 1 120
+}
+SCR_LoadoutManager SW_LoadoutManager : "{5A11C0DE00000005}Prefabs/Managers/SW_LoadoutManager.et" {
+ coords 122 1 120
+}
+$grp SCR_SpawnPoint : "{5A11C0DE00000006}Prefabs/Spawning/SW_SpawnPoint_IMP.et" {
+ SW_SpawnPoint_SpecOps {
+  coords 1720 39.1 2860
+ }
+ SW_SpawnPoint_Cadet {
+  coords 1740 39.1 2880
+ }
+ SW_SpawnPoint_Medic {
+  coords 1760 39.1 2860
+ }
+ SW_SpawnPoint_Heavy {
+  coords 1720 39.1 2880
+ }
+ SW_SpawnPoint_StormCommander {
+  coords 1760 39.1 2880
+ }
+ SW_SpawnPoint_LogisticsCommander {
+  coords 1700 39.1 2860
+ }
+ SW_SpawnPoint_Engineer {
+  coords 1700 39.1 2880
+ }
+ SW_SpawnPoint_Pilot {
+  coords 1780 39.1 2860
+ }
+ SW_SpawnPoint_Rifleman {
+  coords 1740 39.1 2860
+ }
+}
+GenericEntity SW_Arsenal : "{5A11C0DE00000050}Prefabs/Props/SW_ArsenalBox.et" {
+ coords 1740 38.991 2856
+}
+GenericEntity SW_Wardrobe : "{5A11C0DE00000137}Prefabs/Props/SW_WardrobeBox.et" {
+ coords 1744 38.991 2856
+}
+GenericEntity SW_Crate : "{5A11C0DE00000052}Prefabs/Props/SW_Crate_Imperial.et" {
+ coords 1736 39 2856
+}

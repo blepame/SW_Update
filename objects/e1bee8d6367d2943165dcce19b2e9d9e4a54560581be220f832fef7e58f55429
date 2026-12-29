@@ -1,0 +1,618 @@
+//! What staff can do to a player, with every rule in one place. Server only.
+//! Chat commands and the player list both come here, so they cannot differ in rights.
+//! The checks return the reason of a refusal, an empty string means allowed.
+class SW_StaffActions
+{
+	static const int MAX_BAN_MINUTES = 10080; // one week
+	static const string APPOINT = "commander";
+	static const string DISMISS = "commander-off";
+
+	//! by is 0 for RCON, which the server's own admin permission protects.
+	static string CheckRole(int by, int target, string roleKey, bool force)
+	{
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		if (!logic)
+			return "Roles are not available in this world";
+
+		SW_RoleDefinition role = logic.FindRole(roleKey);
+		if (!role)
+			return "Unknown role: " + roleKey;
+
+		if (by != 0 && !SW_Permissions.MayManage(by, target))
+			return "You can do this only to players below you";
+
+		if (force)
+		{
+			if (by != 0 && SW_Permissions.AdminLevel(by) < SW_Permissions.LEVEL_ADMIN)
+				return "Only an admin can use force";
+
+			return string.Empty;
+		}
+
+		string current = logic.GetPlayerRole(target).m_sKey;
+		if (!role.CanComeFrom(current))
+			return string.Format("Not allowed: %1 cannot become %2", current, roleKey);
+
+		if (role.m_iLimit > 0 && SW_RoleRegistry.CountOthers(roleKey, target) >= role.m_iLimit)
+			return "No free places for " + roleKey;
+
+		return string.Empty;
+	}
+
+	//! \param[out] saved false when the role will not survive the player leaving
+	static string SetRole(int by, int target, string roleKey, bool force, out bool saved)
+	{
+		string error = CheckRole(by, target, roleKey, force);
+		if (!error.IsEmpty())
+			return error;
+
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		string current = logic.GetPlayerRole(target).m_sKey;
+		saved = SW_RoleRegistry.SetRole(target, roleKey);
+
+		SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(target));
+		if (controller)
+			controller.SW_SendArsenalItems();
+
+		// Back to cadet means starting over.
+		if (logic.FindRole(roleKey).m_sCorps.IsEmpty())
+			SW_RoleRegistry.SetRank(target, string.Empty);
+
+		Print(string.Format("SW: player %1 changed role of player %2 from %3 to %4 (force=%5)", by, target, current, roleKey, force), LogLevel.NORMAL);
+		return string.Empty;
+	}
+
+	//! Removing the body makes the game respawn the player at once, already in the new role.
+	static void Respawn(int target)
+	{
+		IEntity body = GetGame().GetPlayerManager().GetPlayerControlledEntity(target);
+		if (body)
+			SCR_EntityHelper.DeleteEntityAndChildren(body);
+	}
+
+	//! The commander is a post on top of a role: one per role, in-game service only, no rights.
+	static string CheckCommander(int by, int target, bool appoint)
+	{
+		if (!SW_Permissions.MayManage(by, target))
+			return "You can do this only to players below you";
+
+		bool admin = SW_Permissions.AdminLevel(by) >= SW_Permissions.LEVEL_ADMIN;
+		if (by == target && !admin)
+			return "You cannot change your own post";
+
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		SW_RoleDefinition role = logic.GetPlayerRole(target);
+		if (role.m_sCommanderTitle.IsEmpty())
+			return "This role has no commander";
+
+		if (logic.IsCommander(target) == appoint)
+			return "Nothing to change";
+
+		// The old commander may be gone for good, so an admin can replace them.
+		string other;
+		if (appoint && !admin && SW_RoleRegistry.HasOtherCommander(role.m_sKey, target, other))
+			return "This role already has a commander: " + other;
+
+		return string.Empty;
+	}
+
+	//! \param[out] saved false when the post will not survive the player leaving
+	static string SetCommander(int by, int target, bool appoint, out bool saved)
+	{
+		string error = CheckCommander(by, target, appoint);
+		if (!error.IsEmpty())
+			return error;
+
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		SW_RoleDefinition role = logic.GetPlayerRole(target);
+		PlayerManager players = GetGame().GetPlayerManager();
+
+		// Everyone whose post changes now: the target and the commander being replaced.
+		array<int> changed = {};
+		array<int> online = {};
+		players.GetPlayers(online);
+		foreach (int id : online)
+		{
+			if (id != target && logic.IsCommander(id) && logic.GetPlayerRole(id) == role)
+				changed.Insert(id);
+		}
+		changed.Insert(target);
+
+		saved = SW_RoleRegistry.SetCommander(target, appoint);
+		foreach (int id : changed)
+		{
+			// A body of the previous role gets its things on respawn.
+			if (!logic.HasPendingRole(id))
+			{
+				IEntity body = players.GetPlayerControlledEntity(id);
+				if (logic.IsCommander(id))
+					SW_Pauldron.Wear(body, role.m_sCommanderPauldron);
+				else
+					SW_Pauldron.TakeOff(body, role.m_sCommanderPauldron);
+			}
+
+			logic.ShowWelcome(id);
+		}
+
+		Print(string.Format("SW: player %1 changed the post of player %2 (%3): commander of %4 = %5", by, target, players.GetPlayerName(target), role.m_sKey, appoint), LogLevel.NORMAL);
+		return string.Empty;
+	}
+
+	static string CheckRank(int by, int target, int wanted)
+	{
+		if (!SW_Permissions.MayManage(by, target))
+			return "You can do this only to players below you";
+
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		int current = logic.GetPlayerRankIndex(target);
+		if (current == 0)
+			return "A cadet has no other rank, train them first (#swrole rifleman)";
+
+		SW_RankDefinition rank = logic.GetRankAt(wanted);
+		if (!rank || wanted == 0)
+			return "No such rank for a trained player";
+
+		if (SW_Permissions.AdminLevel(by) < SW_Permissions.LEVEL_ADMIN)
+		{
+			if (target == by)
+				return "You cannot change your own rank";
+
+			if (!rank.m_bCaptainCanGrant || !logic.GetRankAt(current).m_bCaptainCanGrant)
+				return "Only an admin can change this rank";
+		}
+
+		return string.Empty;
+	}
+
+	//! \param[out] saved false when the rank will not survive the player leaving
+	static string SetRank(int by, int target, int wanted, out bool saved)
+	{
+		string error = CheckRank(by, target, wanted);
+		if (!error.IsEmpty())
+			return error;
+
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		string key = logic.GetRankAt(wanted).m_sKey;
+		saved = SW_RoleRegistry.SetRank(target, key);
+		logic.ShowWelcome(target);
+		Print(string.Format("SW: player %1 changed rank of player %2 to %3", by, target, key), LogLevel.NORMAL);
+		return string.Empty;
+	}
+
+	//! \param[in] action kick, ban, tp or bring; minutes are for the ban only
+	static string CheckAdmin(int by, int target, string action, int minutes)
+	{
+		int level = SW_Permissions.AdminLevel(by);
+		if (level < SW_Permissions.LEVEL_JUNIOR)
+			return "Only an admin can do this";
+
+		if (action != "kick" && action != "ban" && action != "tp" && action != "bring")
+			return "Unknown action: " + action;
+
+		if (by == target)
+			return "You cannot do this to yourself";
+
+		if (action != "tp" && SW_Permissions.AdminLevel(target) >= level)
+			return "You can do this only to players below you";
+
+		if (action == "ban")
+		{
+			if (level < SW_Permissions.LEVEL_ADMIN)
+				return "Junior admins cannot ban";
+
+			if (minutes < 1 || minutes > MAX_BAN_MINUTES)
+				return string.Format("Ban time must be 1-%1 minutes", MAX_BAN_MINUTES);
+		}
+
+		return string.Empty;
+	}
+
+	static string DoAdmin(int by, int target, string action, int minutes)
+	{
+		string error = CheckAdmin(by, target, action, minutes);
+		if (!error.IsEmpty())
+			return error;
+
+		PlayerManager players = GetGame().GetPlayerManager();
+		string name = players.GetPlayerName(target);
+		if (action == "tp" && !Teleport(by, target))
+			return "Teleport failed, both players must be alive";
+
+		if (action == "bring" && !Teleport(target, by))
+			return "Teleport failed, both players must be alive";
+
+		Print(string.Format("SW: admin %1 did '%2' on player %3 (%4), minutes %5", by, action, target, name, minutes), LogLevel.WARNING);
+
+		if (action == "kick")
+			players.KickPlayer(target, PlayerManagerKickReason.KICK, 0);
+
+		if (action == "ban")
+			SW_Access.Ban(target, minutes * 60);
+
+		return string.Empty;
+	}
+
+	//! Puts one player a few metres next to another.
+	protected static bool Teleport(int playerId, int destinationId)
+	{
+		PlayerManager players = GetGame().GetPlayerManager();
+		IEntity destination = players.GetPlayerControlledEntity(destinationId);
+		IEntity body = players.GetPlayerControlledEntity(playerId);
+		SCR_PlayerController controller = SCR_PlayerController.Cast(players.GetPlayerController(playerId));
+		if (!destination || !body || !controller)
+			return false;
+
+		vector position = destination.GetOrigin() + "3 0 0";
+		if (!SCR_Global.IsPositionWithinTerrainBounds(position))
+			return false;
+
+		controller.SW_Teleport(position);
+		return true;
+	}
+
+	//! Lists of the rights file this person may change.
+	static array<string> EditableGroups(int by)
+	{
+		bool owner = SW_Permissions.IsOwner(by);
+		bool headAdmin = SW_Permissions.Has(by, SW_Permissions.HEAD_ADMINS);
+		bool headGameMaster = SW_Permissions.Has(by, SW_Permissions.HEAD_GAME_MASTERS);
+
+		array<string> groups = {};
+		if (owner)
+			groups.Insert(SW_Permissions.HEAD_ADMINS);
+
+		if (owner || headAdmin)
+			groups.InsertAll({SW_Permissions.ADMINS, SW_Permissions.JUNIOR_ADMINS});
+
+		if (owner)
+			groups.Insert(SW_Permissions.HEAD_GAME_MASTERS);
+
+		if (owner || headGameMaster)
+			groups.InsertAll({SW_Permissions.GAME_MASTERS, SW_Permissions.JUNIOR_GAME_MASTERS});
+
+		if (owner)
+			groups.Insert(SW_Permissions.CAPTAINS);
+
+		return groups;
+	}
+
+	static array<string> AdminLadder()
+	{
+		return {SW_Permissions.HEAD_ADMINS, SW_Permissions.ADMINS, SW_Permissions.JUNIOR_ADMINS};
+	}
+
+	static array<string> GameMasterLadder()
+	{
+		return {SW_Permissions.HEAD_GAME_MASTERS, SW_Permissions.GAME_MASTERS, SW_Permissions.JUNIOR_GAME_MASTERS};
+	}
+
+	protected static array<string> LadderOf(string group)
+	{
+		array<string> admins = AdminLadder();
+		if (admins.Contains(group))
+			return admins;
+
+		array<string> gameMasters = GameMasterLadder();
+		if (gameMasters.Contains(group))
+			return gameMasters;
+
+		return {group};
+	}
+
+	static string CheckAccess(int by, int target, string group)
+	{
+		array<string> editable = EditableGroups(by);
+		if (!editable.Contains(group))
+			return "This list is not yours to edit";
+
+		if (SW_Permissions.IsOwner(by))
+			return string.Empty;
+
+		if (SW_Permissions.IsOwner(target))
+			return "You can do this only to players below you";
+
+		// A head cannot touch another head of the same ladder, or themselves.
+		array<string> ladder = LadderOf(group);
+		foreach (string other : ladder)
+		{
+			if (!editable.Contains(other) && SW_Permissions.Has(target, other))
+				return "You can do this only to players below you";
+		}
+
+		return string.Empty;
+	}
+
+	//! \param[out] saved false when the change will not survive the player leaving
+	static string SetAccess(int by, int target, string group, bool add, out bool saved)
+	{
+		string error = CheckAccess(by, target, group);
+		if (!error.IsEmpty())
+			return error;
+
+		if (add)
+		{
+			// One step of a ladder at a time.
+			array<string> editable = EditableGroups(by);
+			array<string> ladder = LadderOf(group);
+			foreach (string other : ladder)
+			{
+				if (other != group && editable.Contains(other) && !SW_Permissions.Revoke(target, other))
+					return "Cannot change the rights file, see the server log";
+			}
+
+			if (!SW_Permissions.Grant(target, group, saved))
+				return "Cannot change the rights file, see the server log";
+		}
+		else
+		{
+			if (!SW_Permissions.Revoke(target, group))
+				return "Cannot change the rights file, see the server log";
+
+			saved = !SW_Permissions.GetIdentity(target).IsEmpty();
+		}
+
+		Print(string.Format("SW: player %1 changed access of player %2 (%3): %4 add=%5", by, target, GetGame().GetPlayerManager().GetPlayerName(target), group, add), LogLevel.WARNING);
+		SCR_EditorManagerEntity.SW_Sync(target);
+		return string.Empty;
+	}
+
+	//! Everything this staff member may do to the target right now, for the player list.
+	//! A key is "<section>:<value>" or just an action. Sections nest with "/", see SectionTitle.
+	//! An empty value marks what the player has now, it is shown but does nothing.
+	static void GetMenu(int by, int target, notnull array<string> keys, notnull array<string> titles)
+	{
+		keys.Clear();
+		titles.Clear();
+
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		if (!logic || by < 1 || target < 1 || !IsStaff(by))
+			return;
+
+		array<string> found = {};
+		array<string> names = {};
+		int rankIndex = logic.GetPlayerRankIndex(target);
+		for (int i = 1; i < logic.GetRankCount(); i++)
+		{
+			if (i == rankIndex)
+				Add(found, names, "rank:", logic.GetRankAt(i).m_sTitle);
+			else if (CheckRank(by, target, i).IsEmpty())
+				Add(found, names, "rank:" + logic.GetRankAt(i).m_sKey, logic.GetRankAt(i).m_sTitle);
+		}
+		AddSection(keys, titles, found, names);
+
+		bool force = ForcesRoles(by);
+		string current = logic.GetPlayerRole(target).m_sKey;
+		foreach (SW_RoleDefinition role : logic.GetRoles())
+		{
+			if (role.m_sKey == current)
+			{
+				Add(found, names, "role:", role.m_sTitle);
+				continue;
+			}
+
+			if (!CheckRole(by, target, role.m_sKey, force).IsEmpty())
+				continue;
+
+			string title = role.m_sTitle;
+			if (role.m_iLimit > 0 && SW_RoleRegistry.CountOthers(role.m_sKey, target) >= role.m_iLimit)
+				title += " (мест нет)";
+
+			Add(found, names, "role:" + role.m_sKey, title);
+		}
+		AddSection(keys, titles, found, names);
+
+		string commander = logic.GetPlayerRole(target).m_sCommanderTitle;
+		if (CheckCommander(by, target, true).IsEmpty())
+		{
+			string other;
+			if (SW_RoleRegistry.HasOtherCommander(current, target, other))
+				commander += " (вместо: " + other + ")";
+
+			Add(keys, titles, APPOINT, "Назначить: " + commander);
+		}
+		else if (CheckCommander(by, target, false).IsEmpty())
+		{
+			Add(keys, titles, DISMISS, "Снять: " + commander);
+		}
+
+		// Kept in variables: a list passed straight from a call can be freed while it is read.
+		array<string> admins = AdminLadder();
+		array<string> gameMasters = GameMasterLadder();
+		AddLadder(keys, titles, by, target, "access/admins", admins);
+		AddLadder(keys, titles, by, target, "access/gm", gameMasters);
+		if (CheckAccess(by, target, SW_Permissions.CAPTAINS).IsEmpty())
+		{
+			if (SW_Permissions.Has(target, SW_Permissions.CAPTAINS))
+				Add(keys, titles, "access:-" + SW_Permissions.CAPTAINS, "Снять права капитана");
+			else
+				Add(keys, titles, "access:" + SW_Permissions.CAPTAINS, "Права капитана");
+		}
+
+		if (logic.HasPendingRole(target) && SW_Permissions.MayManage(by, target))
+			Add(keys, titles, "respawn", "Применить роль сразу");
+
+		if (CheckAdmin(by, target, "tp", 0).IsEmpty())
+			Add(keys, titles, "tp", "Телепорт к игроку");
+
+		if (CheckAdmin(by, target, "bring", 0).IsEmpty())
+			Add(keys, titles, "bring", "Телепорт к себе");
+
+		if (CheckAdmin(by, target, "kick", 0).IsEmpty())
+			Add(keys, titles, "kick", "Кик");
+
+		if (CheckAdmin(by, target, "ban", 60).IsEmpty())
+		{
+			Add(keys, titles, "ban:60", "1 час");
+			Add(keys, titles, "ban:1440", "1 сутки");
+			Add(keys, titles, "ban:10080", "1 неделя");
+		}
+	}
+
+	//! In the menu admins give any role at once, captains follow the training path.
+	protected static bool ForcesRoles(int by)
+	{
+		return SW_Permissions.AdminLevel(by) >= SW_Permissions.LEVEL_ADMIN;
+	}
+
+	//! Steps of one ladder this person may give, and an entry that takes the current one away.
+	protected static void AddLadder(notnull array<string> keys, notnull array<string> titles, int by, int target, string section, notnull array<string> ladder)
+	{
+		array<string> found = {};
+		array<string> names = {};
+		string current;
+		foreach (string group : ladder)
+		{
+			bool has = SW_Permissions.Has(target, group);
+			if (has)
+				Add(found, names, section + ":", GroupTitle(group));
+			else if (CheckAccess(by, target, group).IsEmpty())
+				Add(found, names, section + ":" + group, GroupTitle(group));
+
+			if (has && current.IsEmpty() && CheckAccess(by, target, group).IsEmpty())
+				current = group;
+		}
+
+		if (!current.IsEmpty())
+			Add(found, names, section + ":-" + current, "Снять доступ: " + GroupTitle(current));
+
+		AddSection(keys, titles, found, names);
+	}
+
+	//! Moves the collected entries to the menu, unless the only one is what the player has now.
+	protected static void AddSection(notnull array<string> keys, notnull array<string> titles, notnull array<string> found, notnull array<string> names)
+	{
+		bool useful;
+		foreach (string key : found)
+		{
+			if (!key.EndsWith(":"))
+				useful = true;
+		}
+
+		foreach (int i, string key : found)
+		{
+			if (!useful)
+				break;
+
+			if (key.EndsWith(":"))
+				Add(keys, titles, key, names[i] + " (сейчас)");
+			else
+				Add(keys, titles, key, names[i]);
+		}
+
+		found.Clear();
+		names.Clear();
+	}
+
+	//! "role:medic" gives "role", an action without a section gives an empty string.
+	static string SectionOf(string key)
+	{
+		int colon = key.IndexOf(":");
+		if (colon < 1)
+			return string.Empty;
+
+		return key.Substring(0, colon);
+	}
+
+	static string SectionTitle(string section)
+	{
+		switch (section)
+		{
+			case "rank": return "Выдать звание";
+			case "role": return "Выдать роль";
+			case "access": return "Выдать доступ";
+			case "access/admins": return "Администрация";
+			case "access/gm": return "Ивентология";
+			case "ban": return "Бан";
+		}
+
+		return section;
+	}
+
+	static string GroupTitle(string group)
+	{
+		switch (group)
+		{
+			case SW_Permissions.HEAD_ADMINS: return "Главный админ";
+			case SW_Permissions.ADMINS: return "Админ";
+			case SW_Permissions.JUNIOR_ADMINS: return "Младший админ";
+			case SW_Permissions.HEAD_GAME_MASTERS: return "Главный ивентолог";
+			case SW_Permissions.GAME_MASTERS: return "Ивентолог";
+			case SW_Permissions.JUNIOR_GAME_MASTERS: return "Младший ивентолог";
+			case SW_Permissions.CAPTAINS: return "Капитан";
+		}
+
+		return group;
+	}
+
+	//! Name of a menu entry on its own, as in the confirmation and in the answer.
+	static string FullTitle(string key, string title)
+	{
+		string section = SectionOf(key);
+		if (section.IsEmpty())
+			return title;
+
+		return SectionTitle(section) + ": " + title;
+	}
+
+	//! Does one entry of the menu. The menu is built again first, so a key that this person
+	//! would not be shown right now is refused, whatever their client sends.
+	static bool Perform(int by, int target, string key, out string title)
+	{
+		array<string> keys = {};
+		array<string> titles = {};
+		GetMenu(by, target, keys, titles);
+
+		int index = keys.Find(key);
+		if (key.IsEmpty() || key.EndsWith(":") || index < 0)
+		{
+			Print(string.Format("SW: player %1 was denied '%2' on player %3", by, key, target), LogLevel.WARNING);
+			return false;
+		}
+
+		title = FullTitle(key, titles[index]);
+		if (key == "respawn")
+		{
+			Print(string.Format("SW: player %1 respawned player %2 for the new role", by, target), LogLevel.NORMAL);
+			Respawn(target);
+			return true;
+		}
+
+		bool saved;
+		if (key == APPOINT || key == DISMISS)
+			return SetCommander(by, target, key == APPOINT, saved).IsEmpty();
+
+		string section = SectionOf(key);
+		if (section.IsEmpty())
+			return DoAdmin(by, target, key, 0).IsEmpty();
+
+		string value = key.Substring(section.Length() + 1, key.Length() - section.Length() - 1);
+		if (section == "role")
+			return SetRole(by, target, value, ForcesRoles(by), saved).IsEmpty();
+
+		if (section == "rank")
+			return SetRank(by, target, SW_RoleSpawnLogic.GetInstance().FindRankIndex(value), saved).IsEmpty();
+
+		if (section == "ban")
+			return DoAdmin(by, target, "ban", value.ToInt()).IsEmpty();
+
+		if (!section.StartsWith("access"))
+			return false;
+
+		bool add = !value.StartsWith("-");
+		if (!add)
+			value = value.Substring(1, value.Length() - 1);
+
+		return SetAccess(by, target, value, add, saved).IsEmpty();
+	}
+
+	static bool IsStaff(int playerId)
+	{
+		return SW_Permissions.AdminLevel(playerId) > 0 || SW_Permissions.IsCaptain(playerId) || SW_Permissions.Has(playerId, SW_Permissions.HEAD_GAME_MASTERS);
+	}
+
+	protected static void Add(notnull array<string> keys, notnull array<string> titles, string key, string title)
+	{
+		keys.Insert(key);
+		titles.Insert(title);
+	}
+}

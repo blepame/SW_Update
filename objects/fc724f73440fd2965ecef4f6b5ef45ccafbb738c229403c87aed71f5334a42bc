@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{5A11C0DE00000031}Configs/Loadouts/IMP/SW_Loadout_IMP_Cadet.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass PS5 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+ }
+}

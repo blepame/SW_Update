@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{78CBB0F8119D587B}Assets/Characters/SW_TK/Pauldron/Data/SW_TK_Pauldron_Green.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -1,0 +1,18 @@
+GenericEntity {
+ ID "5A11C0DE00000052"
+ components {
+  MeshObject "{5A11C0DE00000053}" {
+   Object "{0D22E1FA69900CBE}Assets/Props/SW_Crate_Imperial/SW_Crate_Imperial.xob"
+  }
+  RigidBody "{5A11C0DE00000054}" {
+   ModelGeometry 1
+   Static 1
+  }
+  RplComponent "{5A11C0DE00000055}" {
+   Enabled 1
+  }
+  Hierarchy "{5A11C0DE00000056}" {
+   Enabled 1
+  }
+ }
+}

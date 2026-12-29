@@ -1,0 +1,73 @@
+//! Arsenals give a player only the items of their role, wardrobes add the clothes open to all (lists in the game mode prefab).
+
+//! Server: the check that counts, for every arsenal in the world.
+modded class SCR_ResourcePlayerControllerInventoryComponent
+{
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	override protected void RpcAsk_ArsenalRequestItem_(RplId resourceComponentRplId, RplId storageComponentRplId, ResourceName resourceNameItem, EResourceType resourceType)
+	{
+		PlayerController controller = PlayerController.Cast(GetOwner());
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		if (!controller || !logic)
+			return;
+
+		SW_RoleDefinition role = logic.GetPlayerRole(controller.GetPlayerId());
+		if (!logic.GetAllowedItems(role).Contains(resourceNameItem))
+		{
+			Print(string.Format("SW: player %1 was refused an arsenal item %2", controller.GetPlayerId(), resourceNameItem), LogLevel.WARNING);
+			return;
+		}
+
+		super.RpcAsk_ArsenalRequestItem_(resourceComponentRplId, storageComponentRplId, resourceNameItem, resourceType);
+	}
+}
+
+//! Saved arsenal loadouts would bring items of another role back after respawn.
+modded class SCR_ArsenalManagerComponent
+{
+	override protected void DoSetPlayerLoadout(int playerId, string loadoutString, GameEntity characterEntity, SCR_EArsenalSupplyCostType arsenalSupplyType)
+	{
+	}
+}
+
+//! Client: the arsenal menu shows only what the server would give.
+modded class SCR_ArsenalComponent
+{
+	//! Set by the server for the local player, null on the server itself.
+	static ref array<ResourceName> s_aSW_Allowed;
+
+	override bool GetFilteredArsenalItems(out notnull array<SCR_ArsenalItem> filteredArsenalItems, EArsenalItemDisplayType requiresDisplayType = -1)
+	{
+		bool found = super.GetFilteredArsenalItems(filteredArsenalItems, requiresDisplayType);
+		if (!s_aSW_Allowed)
+			return found;
+
+		for (int i = filteredArsenalItems.Count() - 1; i >= 0; i--)
+		{
+			if (!filteredArsenalItems[i] || !s_aSW_Allowed.Contains(filteredArsenalItems[i].GetItemResourceName()))
+				filteredArsenalItems.Remove(i);
+		}
+
+		return !filteredArsenalItems.IsEmpty();
+	}
+}
+
+modded class SCR_PlayerController
+{
+	//! Server only: tells the player which items their role has.
+	void SW_SendArsenalItems()
+	{
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		if (!logic)
+			return;
+
+		SW_RoleDefinition role = logic.GetPlayerRole(GetPlayerId());
+		Rpc(SW_SetArsenalItems, logic.GetAllowedItems(role));
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void SW_SetArsenalItems(array<ResourceName> items)
+	{
+		SCR_ArsenalComponent.s_aSW_Allowed = items;
+	}
+}

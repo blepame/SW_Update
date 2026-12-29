@@ -1,0 +1,32 @@
+GameEntity : "{164E9CC16035195E}Prefabs/Characters/Core/Handwear_Base.et" {
+ ID "5DF2774398EBD275"
+ components {
+  InventoryItemComponent "{5E38A40D482770CE}" {
+   Attributes SCR_ItemAttributeCollection "{5E38A40D4BC49A36}" {
+    ItemDisplayName UIInfo "{5E38A40D4C298215}" {
+     Name "Перчатки пилота"
+     Description "Лётный комбинезон имперского пилота"
+    }
+    ItemPhysAttributes ItemPhysicalAttributes "{5E38A40D5D87A2D3}" {
+     Weight 0.3
+     ItemDimensions 5 5 5
+     ItemVolume 200
+    }
+    m_Size SLOT_1x1
+   }
+  }
+  MeshObject "{5DF2774268A6E46B}" {
+   Object "{AF0A75B934ADD254}Assets/Characters/SW_TK/Pilot/SW_TK_Pilot_Gloves_01_item.xob"
+  }
+  BaseLoadoutClothComponent "{5DF2774268A6E4AA}" {
+   AreaType LoadoutHandwearSlotArea "{611693B09E9E3BBA}" {
+   }
+   WornModel "{AC9A8A77D467C9AA}Assets/Characters/SW_TK/Pilot/SW_TK_Pilot_Gloves_01.xob"
+   ItemModel "{AF0A75B934ADD254}Assets/Characters/SW_TK/Pilot/SW_TK_Pilot_Gloves_01_item.xob"
+   OverrideMeshesToHide {
+    "Hand_L" "Hand_R"
+   }
+   DepthFront 0
+  }
+ }
+}

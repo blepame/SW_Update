@@ -1,0 +1,12 @@
+//! Bots spot enemies sooner. The game multiplies this factor by the one for how alert the bot is,
+//! so it keeps working when the bot is calm, alerted or suppressed. It changes sight only, not aim.
+modded class SCR_AICombatComponent
+{
+	static const float SW_PERCEPTION = 2.0;
+
+	override void EOnInit(IEntity owner)
+	{
+		super.EOnInit(owner);
+		m_fPerceptionFactor = SW_PERCEPTION;
+	}
+}

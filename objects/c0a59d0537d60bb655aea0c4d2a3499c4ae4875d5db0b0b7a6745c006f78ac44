@@ -1,0 +1,105 @@
+GenericEntity : "{D2B48DEBEF38D7D7}Prefabs/Weapons/MachineGuns/M249/MG_M249.et" {
+ ID "CFBAA4B725411E45"
+ components {
+  WeaponSoundComponent "{5A8685198A9AEEDD}" {
+   Filenames {
+    "{64BA1EC5CB836D07}Sounds/SW_E11/SW_E11_Shot.acp" "{D815ACC8D793A669}Sounds/Weapons/Machineguns/M249/Weapons_Machineguns_M249_Handling.acp" "{E08211071D0175E2}Sounds/Weapons/_SharedData/PickUp/Weapons_PickUp_LMG.acp" "{D8F675F3468362E2}Sounds/Weapons/_SharedData/Weapons_Sights_Actions.acp" "{214445E9606EFCD0}Sounds/Weapons/_SharedData/Melee/Weapons_Melee_LMG.acp" "{5DB34B1BB17CA63B}Sounds/Weapons/_SharedData/Drop/Weapons_Drop_LMG.acp" "{10C1421961C34D26}Sounds/Weapons/_SharedData/Weapons_Deployment.acp" "{BDFC85F7540620BA}Sounds/Weapons/_SharedData/Drop/Weapons_Drop_Physical_LMG.acp"
+   }
+  }
+  MeshObject "{CFBAA4B701F95D69}" {
+   Object "{E29C2CA642D13A6D}Assets/Weapons/SW_DLT19/SW_DLT19.xob"
+  }
+  SCR_WeaponAttachmentsStorageComponent "{51F080D5CE45A1A2}" {
+   Attributes SCR_ItemAttributeCollection "{51F080D5C64F12C5}" {
+    ItemDisplayName WeaponUIInfo "{5222CB07E1D123E9}" {
+     Name "DLT-19 Heavy Blaster"
+     Description "Heavy blaster rifle for fire support."
+    }
+   }
+  }
+  WeaponComponent "{CFBAA4B706BA66E8}" {
+   components {
+    SightsComponent "{BB23A637957CFFF8}" {
+     SightsRanges {
+      SightRangeInfo "{594AD81905F4BD76}" {
+       WeaponPosition PointInfo "{594AD81908FE4D41}" {
+        Angles 0.17 0 0
+       }
+      }
+      SightRangeInfo "{590ACA5ECEB40DD0}" {
+       WeaponPosition PointInfo "{590ACA5ECEB40DEB}" {
+        Angles 0.235 0 0
+       }
+      }
+      SightRangeInfo "{590ACA5ECEB5C75E}" {
+       WeaponPosition PointInfo "{590ACA5ECEB5C76D}" {
+        Angles 0.315 0 0
+       }
+      }
+      SightRangeInfo "{590ACA5ECEB69B98}" {
+       WeaponPosition PointInfo "{590ACA5ECEB69B90}" {
+        Angles 0.41 0 0
+       }
+      }
+      SightRangeInfo "{590ACA5ECE885841}" {
+       WeaponPosition PointInfo "{590ACA5ECE885857}" {
+        Angles 0.53 0 0
+       }
+      }
+      SightRangeInfo "{590ACA5ECE891366}" {
+       WeaponPosition PointInfo "{590ACA5ECE891379}" {
+        Angles 0.67 0 0
+       }
+      }
+      SightRangeInfo "{590ACA5ECE8AD6EE}" {
+       WeaponPosition PointInfo "{590ACA5ECE8AD6FF}" {
+        Angles 0.84 0 0
+       }
+      }
+      SightRangeInfo "{590ACA5ECE8BA81F}" {
+       WeaponPosition PointInfo "{590ACA5ECE8BA814}" {
+        Angles 1.05 0 0
+       }
+      }
+     }
+     SightsPointFront PointInfo "{5534C496A19A52E3}" {
+      PivotID ""
+      Offset 0 0.1566 0.645
+     }
+     SightsPointRear PointInfo "{5534C496A19A52E1}" {
+      PivotID ""
+      Offset 0 0.1566 0.128
+     }
+    }
+    MuzzleComponent "{50F64C4591CD7AA6}" {
+     components {
+      CaseEjectingEffectComponent "{5122AAD190FCA21D}" {
+       Enabled 0
+      }
+      CaseEjectingEffectComponent "{5534C496A19A5211}" {
+       Enabled 0
+      }
+      CaseEjectingEffectComponent "{56D2F5D94257244A}" {
+       Enabled 0
+      }
+      SCR_MuzzleEffectComponent "{C9B3271BB22CDB68}" {
+       ParticleEffect "{C9EF875B38AE937A}Particles/SW/SW_E11_Muzzle.ptc"
+      }
+     }
+     FireModes {
+      BaseFireMode "{B80A64F4A8EF8333}" {
+       RoundsPerMinute 500
+      }
+     }
+     MagazineWell SW_MagazineWellDLT19 "{5A11C0DE00000110}" {
+     }
+     MagazineTemplate "{5A11C0DE00000101}Prefabs/Weapons/SW_Magazine_DLT19.et"
+    }
+   }
+   UIInfo WeaponUIInfo "{CC3BA6A2C42F09F4}" {
+    Name "DLT-19 Heavy Blaster"
+    Description "Heavy blaster rifle for fire support."
+   }
+  }
+ }
+}

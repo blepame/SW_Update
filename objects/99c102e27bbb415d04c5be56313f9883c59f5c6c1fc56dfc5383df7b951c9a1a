@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{49065193CE6EBA81}Assets/Weapons/SW_E11/Data/SW_E11_Bolt.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -1,0 +1,306 @@
+//! Spawns every player into one faction, with the loadout and spawn point of their role.
+[BaseContainerProps(category: "Respawn")]
+class SW_RoleSpawnLogic : SCR_AutoSpawnLogic
+{
+	[Attribute("SW_IMP", desc: "Faction of all players")]
+	protected string m_sFactionKey;
+
+	[Attribute(desc: "Playable roles, the first one is the default")]
+	protected ref array<ref SW_RoleDefinition> m_aRoles;
+
+	[Attribute(params: "et", desc: "Clothes every player may take from a wardrobe, whatever the role")]
+	protected ref array<ResourceName> m_aWardrobeItems;
+
+	[Attribute(desc: "Ranks from lowest to highest")]
+	protected ref array<ref SW_RankDefinition> m_aRanks;
+
+	[Attribute("The Lights of Empire", desc: "Title of the welcome window")]
+	protected string m_sWelcomeTitle;
+
+	[Attribute("Добро пожаловать в гарнизон", desc: "Greeting, the player name is added after it")]
+	protected string m_sWelcomeText;
+
+	//! Role and rank each player was last told about, so dying does not repeat the window.
+	protected ref map<int, string> m_mWelcomed = new map<int, string>();
+
+	//! Role each player was last spawned with.
+	protected ref map<int, string> m_mSpawnedRole = new map<int, string>();
+
+	//! How long to wait for the pass of a joining player.
+	protected static const int PASS_TIMEOUT_MS = 20000;
+
+	//! Players who were asked for a pass, with the number of the question.
+	protected ref map<int, int> m_mWaitingForPass = new map<int, int>();
+	protected int m_iPassQuestions;
+
+	protected static SW_RoleSpawnLogic s_Instance;
+
+	static SW_RoleSpawnLogic GetInstance()
+	{
+		return s_Instance;
+	}
+
+	array<ref SW_RoleDefinition> GetRoles()
+	{
+		return m_aRoles;
+	}
+
+	//! Everything a role may take: its own items and the clothes open to all.
+	array<ResourceName> GetAllowedItems(SW_RoleDefinition role)
+	{
+		array<ResourceName> items = {};
+		if (!role)
+			return items;
+
+		if (role.m_aArsenalItems)
+			items.InsertAll(role.m_aArsenalItems);
+
+		if (m_aWardrobeItems)
+			items.InsertAll(m_aWardrobeItems);
+
+		return items;
+	}
+
+	//! True while a living player still has the body of the previous role.
+	bool HasPendingRole(int playerId)
+	{
+		string spawned;
+		return m_mSpawnedRole.Find(playerId, spawned) && spawned != GetPlayerRole(playerId).m_sKey && GetGame().GetPlayerManager().GetPlayerControlledEntity(playerId);
+	}
+
+	SW_RoleDefinition FindRole(string key)
+	{
+		foreach (SW_RoleDefinition role : m_aRoles)
+		{
+			if (role.m_sKey == key)
+				return role;
+		}
+
+		return null;
+	}
+
+	//! Current role of the player, the default one if nothing was granted.
+	SW_RoleDefinition GetPlayerRole(int playerId)
+	{
+		SW_RoleDefinition role = FindRole(SW_RoleRegistry.GetRole(playerId));
+		if (!role && m_aRoles && !m_aRoles.IsEmpty())
+			role = m_aRoles[0];
+
+		return role;
+	}
+
+	//! Role or commander title of the player, as shown to people.
+	string GetPlayerTitle(int playerId)
+	{
+		SW_RoleDefinition role = GetPlayerRole(playerId);
+		if (IsCommander(playerId))
+			return role.m_sCommanderTitle;
+
+		return role.m_sTitle;
+	}
+
+	bool IsCommander(int playerId)
+	{
+		SW_RoleDefinition role = GetPlayerRole(playerId);
+		return role && !role.m_sCommanderTitle.IsEmpty() && SW_RoleRegistry.IsCommander(playerId);
+	}
+
+	//! The items of a new body appear over the first frames, so wait before adding one.
+	protected void DressCommander(int playerId, IEntity body)
+	{
+		if (body && IsCommander(playerId) && !HasPendingRole(playerId))
+			SW_Pauldron.Wear(body, GetPlayerRole(playerId).m_sCommanderPauldron);
+	}
+
+	override void OnPlayerSpawned_S(int playerId, IEntity entity)
+	{
+		super.OnPlayerSpawned_S(playerId, entity);
+		GetGame().GetCallqueue().CallLater(DressCommander, 1000, false, playerId, entity);
+	}
+
+	int GetRankCount()
+	{
+		if (!m_aRanks)
+			return 0;
+
+		return m_aRanks.Count();
+	}
+
+	SW_RankDefinition GetRankAt(int index)
+	{
+		if (index < 0 || index >= GetRankCount())
+			return null;
+
+		return m_aRanks[index];
+	}
+
+	int FindRankIndex(string key)
+	{
+		for (int i = 0; i < GetRankCount(); i++)
+		{
+			if (m_aRanks[i].m_sKey == key)
+				return i;
+		}
+
+		return -1;
+	}
+
+	//! Cadets always have the first rank, trained players at least the second.
+	int GetPlayerRankIndex(int playerId)
+	{
+		SW_RoleDefinition role = GetPlayerRole(playerId);
+		if (!role || role.m_sCorps.IsEmpty())
+			return 0;
+
+		return Math.Max(1, FindRankIndex(SW_RoleRegistry.GetRank(playerId)));
+	}
+
+	//! Server only. Shows the welcome window if the role or rank is new for this player.
+	void ShowWelcome(int playerId)
+	{
+		SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
+		SW_RoleDefinition role = GetPlayerRole(playerId);
+		if (!controller || !role)
+			return;
+
+		string rankTitle;
+		SW_RankDefinition rank = GetRankAt(GetPlayerRankIndex(playerId));
+		if (rank)
+			rankTitle = rank.m_sTitle;
+
+		string roleTitle = GetPlayerTitle(playerId);
+		string state = roleTitle + "|" + rankTitle;
+		string last;
+		if (m_mWelcomed.Find(playerId, last) && last == state)
+			return;
+
+		m_mWelcomed.Set(playerId, state);
+
+		string text = m_sWelcomeText + ", " + GetGame().GetPlayerManager().GetPlayerName(playerId) + ".\nЗвание: " + rankTitle + "\nДолжность: " + roleTitle + "\n\n" + role.m_sHint;
+		controller.SW_SendWelcome(m_sWelcomeTitle, text);
+	}
+
+	override void OnInit(SCR_RespawnSystemComponent owner)
+	{
+		super.OnInit(owner);
+		SW_Permissions.Init();
+		SW_Access.Init();
+		SW_RoleRegistry.Init();
+	}
+
+	override void OnPlayerAuditSuccess_S(int playerId)
+	{
+		s_Instance = this;
+		super.OnPlayerAuditSuccess_S(playerId);
+	}
+
+	//! The first spawn waits until the player is recognised, so role and rights are right at once.
+	override protected void ExcuteInitialLoadOrSpawn_S(int playerId)
+	{
+		SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
+		if (!controller || !SW_Permissions.GetIdentity(playerId).IsEmpty())
+		{
+			LetIn(playerId);
+			return;
+		}
+
+		m_iPassQuestions++;
+		m_mWaitingForPass.Set(playerId, m_iPassQuestions);
+		GetGame().GetCallqueue().CallLater(OnPassTimeout, PASS_TIMEOUT_MS, false, playerId, m_iPassQuestions);
+		controller.SW_AskPass();
+	}
+
+	//! Called by the client, so nothing here is trusted.
+	void OnPassShown(int playerId, string pass)
+	{
+		if (!m_mWaitingForPass.Contains(playerId))
+			return;
+
+		m_mWaitingForPass.Remove(playerId);
+		if (!SW_Pass.Register(playerId, pass))
+			Print(string.Format("SW: player %1 showed a wrong pass", playerId), LogLevel.WARNING);
+
+		LetIn(playerId);
+	}
+
+	protected void OnPassTimeout(int playerId, int question)
+	{
+		int waiting;
+		if (!m_mWaitingForPass.Find(playerId, waiting) || waiting != question)
+			return;
+
+		m_mWaitingForPass.Remove(playerId);
+		LetIn(playerId);
+	}
+
+	protected void LetIn(int playerId)
+	{
+		string id = SW_Permissions.GetIdentity(playerId);
+		if (id.IsEmpty())
+			id = "none";
+
+		Print(string.Format("SW: player %1 (%2) pass number: %3", playerId, GetGame().GetPlayerManager().GetPlayerName(playerId), id), LogLevel.NORMAL);
+		if (!SW_Access.MayEnter(playerId))
+		{
+			Print(string.Format("SW: player %1 may not enter, see access.json", playerId), LogLevel.WARNING);
+			GetGame().GetPlayerManager().KickPlayer(playerId, PlayerManagerKickReason.KICK, 0);
+			return;
+		}
+
+		super.ExcuteInitialLoadOrSpawn_S(playerId);
+	}
+
+	override void OnPlayerDisconnected_S(int playerId, KickCauseCode cause, int timeout)
+	{
+		super.OnPlayerDisconnected_S(playerId, cause, timeout);
+		SW_Permissions.OnPlayerDisconnected(playerId);
+		SW_RoleRegistry.OnPlayerDisconnected(playerId);
+		SW_Pass.OnPlayerDisconnected(playerId);
+		m_mWaitingForPass.Remove(playerId);
+		m_mWelcomed.Remove(playerId);
+		m_mSpawnedRole.Remove(playerId);
+	}
+
+	override protected void DoSpawn_S(int playerId)
+	{
+		s_Instance = this;
+		// The identity is known by now, so the rights file can be applied.
+		SCR_EditorManagerEntity.SW_Sync(playerId);
+		SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
+		if (controller)
+			controller.SW_SendArsenalItems();
+
+		if (!m_aRoles || m_aRoles.IsEmpty())
+		{
+			Print("SW: no roles configured in the game mode", LogLevel.ERROR);
+			return;
+		}
+
+		SW_RoleDefinition role = GetPlayerRole(playerId);
+
+		Faction faction = GetGame().GetFactionManager().GetFactionByKey(m_sFactionKey);
+		SCR_BasePlayerLoadout loadout = GetGame().GetLoadoutManager().GetLoadoutByName(role.m_sLoadoutName, m_sFactionKey);
+		SCR_SpawnPoint point = SCR_SpawnPoint.Cast(GetGame().GetWorld().FindEntityByName(role.m_sSpawnPointName));
+
+		if (!faction || !loadout || !point)
+		{
+			Print(string.Format("SW: cannot spawn role '%1' (faction=%2 loadout=%3 point=%4)", role.m_sKey, faction, loadout, point), LogLevel.ERROR);
+			return;
+		}
+
+		GetPlayerFactionComponent_S(playerId).RequestFaction(faction);
+		GetPlayerLoadoutComponent_S(playerId).RequestLoadout(loadout);
+
+		SCR_SpawnPointSpawnData data = new SCR_SpawnPointSpawnData(loadout.GetLoadoutResource(), point.GetRplId());
+		if (!GetPlayerRespawnComponent_S(playerId).CanSpawn(data))
+		{
+			OnPlayerSpawnFailed_S(playerId);
+			return;
+		}
+
+		Print(string.Format("SW: spawning player %1 as %2", playerId, role.m_sKey), LogLevel.NORMAL);
+		GetPlayerRespawnComponent_S(playerId).RequestSpawn(data);
+		m_mSpawnedRole.Set(playerId, role.m_sKey);
+		ShowWelcome(playerId);
+	}
+}

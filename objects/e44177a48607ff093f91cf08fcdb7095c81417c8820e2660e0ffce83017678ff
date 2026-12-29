@@ -1,0 +1,51 @@
+//! Editor modes (Game Master, ArmaVision photo mode and the rest) only for the Game Master
+//! lists of SW_Permissions, everyone else gets none. Every way the game grants them
+//! (defaults, server admin role, player menu of another Game Master, vote, reconnect) ends in
+//! SetEditorModes, so they are filtered there.
+modded class SCR_EditorManagerEntity
+{
+	override void SetEditorModes(EEditorModeAccess access, EEditorMode modes, bool isInit = false)
+	{
+#ifndef WORKBENCH
+		if (Replication.IsServer() && modes && !SW_Permissions.IsGameMaster(GetPlayerID()))
+			modes = 0;
+#endif
+
+		super.SetEditorModes(access, modes, isInit);
+	}
+
+	//! The game calls an editor "limited" only after a mode was added, so a player with no
+	//! modes at all would count as a full Game Master (ping and other GM features).
+	override bool IsLimited()
+	{
+		return !FindModeEntity(EEditorMode.EDIT) || super.IsLimited();
+	}
+
+	//! Gives or takes Game Master and photo mode to match the rights of the player. Server only.
+	static void SW_Sync(int playerId)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		SCR_EditorManagerCore core = SCR_EditorManagerCore.Cast(SCR_EditorManagerCore.GetInstance(SCR_EditorManagerCore));
+		if (!core)
+			return;
+
+		SCR_EditorManagerEntity manager = core.GetEditorManager(playerId);
+		if (!manager)
+			return;
+
+		EEditorMode base;
+		manager.m_ModesByAccess.Find(EEditorModeAccess.BASE, base);
+
+		EEditorMode wanted;
+		if (SW_Permissions.IsGameMaster(playerId))
+			wanted = base | EEditorMode.EDIT | EEditorMode.PHOTO;
+
+		if (wanted == base)
+			return;
+
+		manager.SetEditorModes(EEditorModeAccess.BASE, wanted);
+		Print(string.Format("SW: Game Master of player %1 set to %2", playerId, (wanted & EEditorMode.EDIT) != 0), LogLevel.NORMAL);
+	}
+}

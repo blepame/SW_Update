@@ -1,0 +1,90 @@
+//! One saved player. The name is only there to make the file readable.
+class SW_SavedPlayer
+{
+	string id;
+	string role;
+	string rank;
+	string name;
+	//! Role this player commands. Counts only while it equals the role above.
+	string command;
+}
+
+//! The only code that reads and writes saved roles, so a database can replace it later.
+//! Server profile (not the mod, not Git): $profile:SW/roles.json and its previous version.
+class SW_RoleStorage
+{
+	protected static const string FOLDER = "$profile:SW";
+	protected static const string FILE_PATH = "$profile:SW/roles.json";
+	protected static const string BACKUP_PATH = "$profile:SW/roles.backup.json";
+	protected static const string BROKEN_PATH = "$profile:SW/roles.broken.json";
+
+	//! Set when neither file could be read: nothing is written, so the data can be repaired by hand.
+	protected static bool s_bLocked;
+	//! The main file was read fine or written by us, so it may become the backup.
+	protected static bool s_bMainGood;
+
+	static void Load(notnull array<ref SW_SavedPlayer> players)
+	{
+		s_bLocked = false;
+		s_bMainGood = false;
+
+		if (Read(FILE_PATH, players))
+		{
+			s_bMainGood = true;
+			return;
+		}
+
+		bool mainExists = FileIO.FileExists(FILE_PATH);
+		if (mainExists)
+		{
+			FileIO.CopyFile(FILE_PATH, BROKEN_PATH);
+			Print("SW: roles.json is damaged, a copy is kept as roles.broken.json", LogLevel.ERROR);
+		}
+
+		if (Read(BACKUP_PATH, players))
+		{
+			Print("SW: roles restored from the backup", LogLevel.WARNING);
+			return;
+		}
+
+		if (mainExists || FileIO.FileExists(BACKUP_PATH))
+		{
+			s_bLocked = true;
+			Print("SW: saved roles cannot be read, saving is off until the files are repaired", LogLevel.ERROR);
+		}
+	}
+
+	static bool Save(notnull array<ref SW_SavedPlayer> players)
+	{
+		if (s_bLocked)
+			return false;
+
+		FileIO.MakeDirectory(FOLDER);
+
+		// Keep the last good state in case the server dies while writing.
+		if (s_bMainGood && !FileIO.CopyFile(FILE_PATH, BACKUP_PATH))
+			Print("SW: cannot back up roles.json", LogLevel.WARNING);
+
+		PrettyJsonSaveContext context = new PrettyJsonSaveContext();
+		if (!context.WriteValue("version", 1) || !context.WriteValue("players", players) || !context.SaveToFile(FILE_PATH))
+		{
+			Print("SW: cannot save roles to " + FILE_PATH, LogLevel.ERROR);
+			s_bMainGood = false;
+			return false;
+		}
+
+		s_bMainGood = true;
+		return true;
+	}
+
+	protected static bool Read(string path, array<ref SW_SavedPlayer> players)
+	{
+		if (!FileIO.FileExists(path))
+			return false;
+
+		players.Clear();
+		JsonLoadContext context = new JsonLoadContext();
+		int version;
+		return context.LoadFromFile(path) && context.ReadValue("version", version) && version == 1 && context.ReadValue("players", players);
+	}
+}

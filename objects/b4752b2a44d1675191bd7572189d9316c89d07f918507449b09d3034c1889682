@@ -1,0 +1,164 @@
+//! Who may enter the server at all. Server profile (not the mod, not Git): $profile:SW/access.json
+//! onlyListed: false lets everybody in, true only the listed, staff and players with a saved role.
+//! players and banned hold pass numbers from the server log. Edits work for the next player to join.
+//! Timed bans are written by the server to $profile:SW/bans.json, remove an entry to lift one.
+class SW_Ban
+{
+	string id;
+	string name;
+	//! Unix time in seconds.
+	int until;
+}
+
+class SW_Access
+{
+	protected static const string FOLDER = "$profile:SW";
+	protected static const string FILE_PATH = "$profile:SW/access.json";
+
+	protected static const string BANS_PATH = "$profile:SW/bans.json";
+
+	static void Init()
+	{
+		if (!Replication.IsServer() || FileIO.FileExists(FILE_PATH))
+			return;
+
+		FileIO.MakeDirectory(FOLDER);
+		array<string> nobody = {};
+		PrettyJsonSaveContext context = new PrettyJsonSaveContext();
+		context.WriteValue("onlyListed", false);
+		context.WriteValue("players", nobody);
+		context.WriteValue("banned", nobody);
+		if (!context.SaveToFile(FILE_PATH))
+			Print("SW: cannot create " + FILE_PATH, LogLevel.ERROR);
+	}
+
+	static bool MayEnter(int playerId)
+	{
+		// Whoever can edit the file must not be locked out by a mistake in it.
+		if (SW_Permissions.IsOwner(playerId))
+			return true;
+
+		bool onlyListed;
+		array<string> players = {};
+		array<string> banned = {};
+		JsonLoadContext context = new JsonLoadContext();
+		if (!FileIO.FileExists(FILE_PATH) || !context.LoadFromFile(FILE_PATH) || !context.ReadValue("onlyListed", onlyListed) || !context.ReadValue("players", players) || !context.ReadValue("banned", banned))
+		{
+			Print("SW: cannot read " + FILE_PATH + ", only the owner may enter", LogLevel.ERROR);
+			return false;
+		}
+
+		string id = SW_Permissions.GetIdentity(playerId);
+		if (!id.IsEmpty() && banned.Contains(id))
+			return false;
+
+		if (!id.IsEmpty() && IsBanned(id))
+			return false;
+
+		if (!onlyListed)
+			return true;
+
+		return !id.IsEmpty() && (players.Contains(id) || SW_Permissions.HasAny(playerId) || SW_RoleRegistry.IsSaved(playerId));
+	}
+
+	//! Throws the player out and keeps them out for a time, also after a restart.
+	//! PlayerManager.KickPlayer must never get a timeout here: without identity IDs from the
+	//! backend it crashes the whole server (checked on 1.9.0.42).
+	static void Ban(int playerId, int seconds)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		string id = SW_Permissions.GetIdentity(playerId);
+		if (!id.IsEmpty() && seconds > 0)
+		{
+			SW_Ban ban = new SW_Ban();
+			ban.id = id;
+			ban.name = GetGame().GetPlayerManager().GetPlayerName(playerId);
+			ban.until = System.GetUnixTime() + seconds;
+
+			array<ref SW_Ban> bans = {};
+			ReadBans(bans);
+			bans.Insert(ban);
+			FileIO.MakeDirectory(FOLDER);
+			PrettyJsonSaveContext context = new PrettyJsonSaveContext();
+			if (!context.WriteValue("bans", bans) || !context.SaveToFile(BANS_PATH))
+				Print("SW: cannot save " + BANS_PATH + ", the ban is only a kick", LogLevel.ERROR);
+		}
+
+		Print(string.Format("SW: player %1 (%2) is banned for %3 seconds", playerId, id, seconds), LogLevel.WARNING);
+		GetGame().GetPlayerManager().KickPlayer(playerId, PlayerManagerKickReason.KICK, 0);
+	}
+
+	protected static bool IsBanned(string id)
+	{
+		array<ref SW_Ban> bans = {};
+		ReadBans(bans);
+		foreach (SW_Ban ban : bans)
+		{
+			if (ban.id == id)
+				return true;
+		}
+
+		return false;
+	}
+
+	//! Only the bans that still last.
+	protected static void ReadBans(notnull array<ref SW_Ban> bans)
+	{
+		if (!FileIO.FileExists(BANS_PATH))
+			return;
+
+		array<ref SW_Ban> all = {};
+		JsonLoadContext context = new JsonLoadContext();
+		if (!context.LoadFromFile(BANS_PATH) || !context.ReadValue("bans", all))
+		{
+			Print("SW: cannot read " + BANS_PATH + ", timed bans do not work", LogLevel.ERROR);
+			return;
+		}
+
+		int now = System.GetUnixTime();
+		foreach (SW_Ban ban : all)
+		{
+			if (ban && ban.until > now)
+				bans.Insert(ban);
+		}
+	}
+}
+
+//! Automatic punishment for killing friends, see SW_Access.Ban.
+modded class SCR_LocalPlayerPenalty
+{
+	override void KickPlayer(int playerId, int duration, SCR_PlayerManagerKickReason reason)
+	{
+		SCR_LocalPlayerPenaltyData data = GetPlayerPenaltyData(playerId);
+		if (data)
+			data.AddPenaltyScore(-data.GetPenaltyScore());
+
+		SW_Access.Ban(playerId, duration);
+	}
+}
+
+//! The attribute has to be repeated, without it the game drops the module from the game mode.
+[BaseContainerProps()]
+modded class SCR_DataCollectorCrimesModule
+{
+	override void KickOrBanPlayer(int playerId, SCR_PlayerManagerKickReason reason, int minimmumDuration)
+	{
+		SW_Access.Ban(playerId, minimmumDuration);
+	}
+}
+
+//! Kick and ban of the Game Master ignore our ranks of rights, so only the staff menu has them.
+[BaseContainerProps(), SCR_BaseContainerCustomTitleUIInfo("m_Info")]
+modded class SCR_KickPlayerContextAction
+{
+	override bool CanBeShown(SCR_EditableEntityComponent selectedEntity, vector cursorWorldPosition, int flags)
+	{
+		return false;
+	}
+
+	override void Perform(SCR_EditableEntityComponent hoveredEntity, notnull set<SCR_EditableEntityComponent> selectedEntities, vector cursorWorldPosition, int flags, int param = -1)
+	{
+	}
+}

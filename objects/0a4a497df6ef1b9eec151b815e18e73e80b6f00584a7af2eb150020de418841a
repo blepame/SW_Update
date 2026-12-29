@@ -1,0 +1,32 @@
+GameEntity : "{164E9CC16035195E}Prefabs/Characters/Core/Handwear_Base.et" {
+ ID "5DF2774398EBD275"
+ components {
+  InventoryItemComponent "{5E38A40D482770CE}" {
+   Attributes SCR_ItemAttributeCollection "{5E38A40D4BC49A36}" {
+    ItemDisplayName UIInfo "{5E38A40D4C298215}" {
+     Name "Перчатки штурмовика"
+     Description "Комплект брони имперского штурмовика"
+    }
+    ItemPhysAttributes ItemPhysicalAttributes "{5E38A40D5D87A2D3}" {
+     Weight 0.3
+     ItemDimensions 5 5 5
+     ItemVolume 200
+    }
+    m_Size SLOT_1x1
+   }
+  }
+  MeshObject "{5DF2774268A6E46B}" {
+   Object "{4BB227A7F6E514B3}Assets/Characters/SW_TK/Suit/SW_TK_Gloves_01_item.xob"
+  }
+  BaseLoadoutClothComponent "{5DF2774268A6E4AA}" {
+   AreaType LoadoutHandwearSlotArea "{611693B09E9E3BBA}" {
+   }
+   WornModel "{20F14BE2D251A2F3}Assets/Characters/SW_TK/Suit/SW_TK_Gloves_01.xob"
+   ItemModel "{4BB227A7F6E514B3}Assets/Characters/SW_TK/Suit/SW_TK_Gloves_01_item.xob"
+   OverrideMeshesToHide {
+    "Hand_L" "Hand_R"
+   }
+   DepthFront 0
+  }
+ }
+}

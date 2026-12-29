@@ -1,0 +1,126 @@
+GenericEntity : "{C63227C0E70EA62E}Prefabs/Weapons/Rifles/M16/Rifle_M16A2_base.et" {
+ ID "CFBAA4B725411E45"
+ components {
+  WeaponSoundComponent "{5A8685198A9AEEDD}" {
+   Filenames {
+    "{64BA1EC5CB836D07}Sounds/SW_E11/SW_E11_Shot.acp" "{A6F3D0955462D8FE}Sounds/Weapons/Rifles/M16A2/Weapons_Rifles_M16A2_Handling.acp" "{D8F675F3468362E2}Sounds/Weapons/_SharedData/Weapons_Sights_Actions.acp" "{68E023371FDD3B12}Sounds/Weapons/_SharedData/Drop/Weapons_Drop_Rifle_WoodMetal.acp" "{07E8D425196745F4}Sounds/Weapons/_SharedData/PickUp/Weapons_PickUp_Rifle_Plastic.acp" "{332983CC95EE1E1E}Sounds/Weapons/_SharedData/Melee/Weapons_Melee_Rifle.acp" "{10C1421961C34D26}Sounds/Weapons/_SharedData/Weapons_Deployment.acp" "{E419B2CF55F4A389}Sounds/Weapons/_SharedData/Melee/Weapons_Melee_Bayonett.acp" "{F9B575E37280E5D7}Sounds/Weapons/_SharedData/Drop/Weapons_Drop_Physical_Rifle_WoodMetal.acp"
+   }
+  }
+  MeshObject "{CFBAA4B701F95D69}" {
+   Object "{0E6705D06F0568D4}Assets/Weapons/SW_E11/SW_E11.xob"
+  }
+  SCR_WeaponAttachmentsStorageComponent "{51F080D5CE45A1A2}" {
+   Attributes SCR_ItemAttributeCollection "{51F080D5C64F12C5}" {
+    ItemDisplayName WeaponUIInfo "{5222CB07CFF6712A}" {
+     Name "E-11 Blaster"
+     Description "Standard issue blaster rifle of the Imperial stormtrooper corps."
+    }
+   }
+  }
+  WeaponComponent "{CFBAA4B706BA66E8}" {
+   components {
+    AttachmentSlotComponent "{5534745C44D1EF58}" {
+     Enabled 0
+    }
+    AttachmentSlotComponent "{56DE9C900611C1AF}" {
+     Enabled 0
+    }
+    AttachmentSlotComponent "{5F16E0B4B2D0D72C}" {
+     Enabled 0
+    }
+    SightsComponent "{BB23A637957CFFF8}" {
+     SightsRanges {
+      SightRangeInfo "{584CED30AFBE1EB5}" {
+       WeaponPosition PointInfo "{584CED30AFBE1ED1}" {
+        Offset 0 0 0
+        Angles 0.118 0 0
+       }
+      }
+      SightRangeInfo "{584CED30AF80A576}" {
+       WeaponPosition PointInfo "{584CED30AF80A560}" {
+        Offset 0 0 0
+        Angles 0.165 0 0
+       }
+      }
+      SightRangeInfo "{584CED30AF834928}" {
+       WeaponPosition PointInfo "{584CED30AF834957}" {
+        Offset 0 0 0
+        Angles 0.227 0 0
+       }
+      }
+      SightRangeInfo "{584CED30AF821312}" {
+       WeaponPosition PointInfo "{584CED30AF82131E}" {
+        Offset 0 0 0
+        Angles 0.305 0 0
+       }
+      }
+      SightRangeInfo "{584CED30AF84A542}" {
+       WeaponPosition PointInfo "{584CED30AF84A549}" {
+        Offset 0 0 0
+        Angles 0.399 0 0
+       }
+      }
+      SightRangeInfo "{584CED30AF874F57}" {
+       WeaponPosition PointInfo "{584CED30AF874F5C}" {
+        Offset 0 0 0
+        Angles 0.513 0 0
+       }
+      }
+      SightRangeInfo "{584CED30AF8617A6}" {
+       WeaponPosition PointInfo "{584CED30AF8617AE}" {
+        Offset 0 0 0
+        Angles 0.651 0 0
+       }
+      }
+     }
+     SightsRangesDefaultIndex 0
+     SightsPointFront PointInfo "{5534745C44D1EF08}" {
+      Offset -0.0025 0.119 0.27
+     }
+     SightsPointRear PointInfo "{5534745C44D1EF0D}" {
+      PivotID ""
+      Offset -0.0025 0.119 -0.19
+     }
+    }
+    MuzzleComponent "{CA6BE4D6B867541F}" {
+     components {
+      AttachmentSlotComponent "{5D527627CCB8F756}" {
+       Enabled 0
+      }
+      CaseEjectingEffectComponent "{5122AAD190FCA21D}" {
+       Enabled 0
+      }
+      SCR_MuzzleEffectComponent "{C9B3271BB22CDB68}" {
+       ParticleEffect "{C9EF875B38AE937A}Particles/SW/SW_E11_Muzzle.ptc"
+      }
+     }
+     FireModes {
+      BaseFireMode "{B80A64F4A8EF8333}" {
+       RoundsPerMinute 450
+      }
+      BaseFireMode "{619AB45BF76565F3}" {
+       RoundsPerMinute 450
+      }
+      BaseFireMode "{5A11C0DE00000118}" : "{A512F292D96BCB9F}Prefabs/Weapons/Core/Configs/FireModes/FireMode_Auto.conf" {
+       RoundsPerMinute 450
+      }
+     }
+     WeaponAimModifiers {
+      RecoilWeaponAimModifier "{5584D01594F61795}" {
+       LinearData RecoilData "{58789524F404F395}" {
+        "Base Recoil Scale" 1.2
+       }
+      }
+     }
+     MagazineWell SW_MagazineWellE11 "{C70E316F0B9BEA79}" {
+     }
+     MagazineTemplate "{6AF2504F0F8383E6}Prefabs/Weapons/SW_Magazine_E11.et"
+    }
+   }
+   UIInfo WeaponUIInfo "{CC3BA6A2C42F09F4}" {
+    Name "E-11 Blaster"
+    Description "Standard issue blaster rifle of the Imperial stormtrooper corps."
+   }
+  }
+ }
+}

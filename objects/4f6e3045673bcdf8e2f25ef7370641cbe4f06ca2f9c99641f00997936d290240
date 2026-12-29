@@ -1,0 +1,19 @@
+SCR_AIGroup : "{6E725D44CA973C24}Prefabs/Groups/INDFOR/Group_FIA_SentryTeam.et" {
+ ID "0000000000000001"
+ components {
+  SCR_EditableGroupComponent "{50D291F6C83FA532}" {
+   m_UIInfo SCR_EditableGroupUIInfo "{5298E609432D192D}" {
+    Name "Повстанцы: дозор"
+    m_sFaction "SW_REB"
+    m_aAuthoredLabels + {
+     1001 20100
+    }
+    m_bUseUIInfoName 1
+   }
+  }
+ }
+ m_faction "SW_REB"
+ m_aUnitPrefabSlots {
+  "{0763F7DF50C712D2}Prefabs/Characters/REB/SW_Character_REB_Rifleman.et" "{0763F7DF50C712D2}Prefabs/Characters/REB/SW_Character_REB_Rifleman.et"
+ }
+}

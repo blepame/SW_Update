@@ -1,0 +1,56 @@
+GameEntity : "{C7861F11D5334C0E}Prefabs/Characters/Uniforms/Jacket_US_BDU.et" {
+ ID "521AC0404EA16568"
+ components {
+  SCR_UniversalInventoryStorageComponent "{5222CB01D5B9A306}" {
+   Attributes SCR_ItemAttributeCollection "{5222CB01245CDF32}" {
+    ItemDisplayName UIInfo "{5222CB0109A04AB2}" {
+     Name "Форма медика (торс)"
+     Description "Форма имперского медика"
+    }
+    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
+     Weight 4
+     ItemVolume 5000
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{555292467DA11B7C}" {
+      PreviewModel "{E8A9C8E964484DB8}Assets/Characters/SW_TK/Medic/SW_TK_Medic_Jacket_01.xob"
+     }
+    }
+   }
+   MaxCumulativeVolume 3500
+   MaxItemSize 30 30 30
+   m_fMaxWeight 15
+  }
+  MeshObject "{5104869D194C6262}" {
+   Object "{3594EB3567B8B484}Assets/Characters/SW_TK/Medic/SW_TK_Medic_Jacket_01_item.xob"
+  }
+  SCR_ArmorDamageManagerComponent "{5A11C0DE0000019A}" {
+   "Additional hit zones" {
+    SCR_ArmorHitZone Armor {
+     HZDefault 1
+     MaxHealth 10000
+     DamageReduction 0
+     DamageThreshold 0
+     "Kinetic multiplier" 2
+     ColliderNames {
+      "UTM_SW_TK_Chest" "UTM_SW_TK_Belly"
+     }
+     m_eHitZoneGroup UPPERTORSO
+    }
+   }
+   m_fPassedDamageScale 0.6
+  }
+  BaseLoadoutClothComponent "{5104869D194C627A}" {
+   Slots {
+    LoadoutSlotInfo DummyBelt {
+     Prefab ""
+    }
+   }
+   WornModel "{E8A9C8E964484DB8}Assets/Characters/SW_TK/Medic/SW_TK_Medic_Jacket_01.xob"
+   DeflatedModel "{E8A9C8E964484DB8}Assets/Characters/SW_TK/Medic/SW_TK_Medic_Jacket_01.xob"
+   PhysicsOnWearEnabled 1
+   AnimateCollidersOnWear 1
+   ItemModel "{3594EB3567B8B484}Assets/Characters/SW_TK/Medic/SW_TK_Medic_Jacket_01_item.xob"
+  }
+ }
+}

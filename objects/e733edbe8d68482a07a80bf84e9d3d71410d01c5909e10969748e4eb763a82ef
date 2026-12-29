@@ -1,0 +1,33 @@
+GenericEntity : "{8E9682666CB56092}Prefabs/Weapons/Magazines/Box_556x45_M249_200rnd_base.et" {
+ ID "CA6BE4D6BB2D1077"
+ components {
+  InventoryMagazineComponent "{51EED12B803954CC}" {
+   Attributes SCR_ItemAttributeCollection "{51EED12B86960275}" {
+    ItemDisplayName UIInfo "{51FEE38527BFEA5B}" {
+     Name "DLT-19 Power Pack"
+     Description "Energy for 100 shots of the DLT-19."
+    }
+   }
+  }
+  MeshObject "{CA6BE4D6A23F8EF0}" {
+   Object "{A6B6C4E9FDD95226}Assets/Weapons/SW_DLT19/SW_DLT19_Pack.xob"
+  }
+  MagazineAnimationComponent "{569C9107F417EDBC}" {
+   Enabled 0
+  }
+  SCR_MagazineComponent "{CA6BE4D6B4DAFD69}" {
+   ItemModel "{A6B6C4E9FDD95226}Assets/Weapons/SW_DLT19/SW_DLT19_Pack.xob"
+   MagazineWell SW_MagazineWellDLT19 "{5A11C0DE00000111}" {
+   }
+   UIInfo MagazineUIInfo "{57126733AA401586}" {
+    Name "DLT-19 Power Pack"
+    m_sAmmoCaliber ""
+   }
+   MaxAmmo 100
+   AmmoConfig "{A936C2646DD15BE9}Configs/SW/SW_Ammo_E11.conf"
+   AmmoMapping {
+    0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   }
+  }
+ }
+}

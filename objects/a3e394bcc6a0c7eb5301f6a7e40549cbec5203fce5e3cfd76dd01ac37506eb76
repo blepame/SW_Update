@@ -1,0 +1,25 @@
+GenericEntity : "{5A11C0DE00000050}Prefabs/Props/SW_ArsenalBox.et" {
+ ID "56F2C6D6F7C6DAFA"
+ components {
+  SCR_ArsenalComponent "{56F2C6D1431AD9AF}" {
+   m_eSupportedArsenalItemTypes 556032
+  }
+  UniversalInventoryStorageComponent "{56F2C6D15FE6C4CE}" {
+   Attributes SCR_ItemAttributeCollection "{56F2C6D6A36680FB}" {
+    ItemDisplayName SCR_InventoryUIInfo "{56F2C6D6A229E091}" {
+     Name "Гардероб"
+     Description "Броня и форма гарнизона"
+    }
+   }
+  }
+  ActionsManagerComponent "{56F2C6D1431ADB12}" {
+   additionalActions {
+    SCR_OpenStorageAction "{58EE8EA3E900BE40}" {
+     UIInfo UIInfo "{58EE8EA3E5E7D64D}" {
+      Name "Открыть гардероб"
+     }
+    }
+   }
+  }
+ }
+}

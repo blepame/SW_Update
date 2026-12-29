@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{D6E7A72766880070}Assets/Props/SW_Crate_Imperial/Data/SW_Crate_Imperial.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

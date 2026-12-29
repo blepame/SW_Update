@@ -1,0 +1,5 @@
+SCR_AmmoList {
+ m_aAmmoList +{
+  "{02FAFC5462957DA7}Prefabs/Weapons/SW_Ammo_E11.et"
+ }
+}

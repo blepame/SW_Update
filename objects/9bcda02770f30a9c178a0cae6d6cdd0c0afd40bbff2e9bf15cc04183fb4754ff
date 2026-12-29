@@ -1,0 +1,71 @@
+GameEntity : "{EC0071079B219026}Prefabs/Characters/Core/Headgear_Helmet_Base.et" {
+ ID "6DE27F3681A7073D"
+ components {
+  MeshObject "{5112706CD4157AE0}" {
+   Object "{707F4D15DF8271C7}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Helmet_01_item.xob"
+  }
+  SCR_ArmorDamageManagerComponent "{5E208A6BCC801EAE}" {
+   "Additional hit zones" {
+    SCR_ArmorHitZone helmet {
+     ColliderNames {
+      "UTM_SW_TK_Cadet_Helmet_01"
+     }
+    }
+   }
+  }
+  SCR_HeadgearInventoryItemComponent "{5244E4431E28A759}" {
+   Attributes SCR_ItemAttributeCollection "{5244E4431DA56D64}" {
+    ItemDisplayName UIInfo "{5244E443130B31B9}" {
+     Name "Шлем кадета"
+     Description "Имперская академия. Шлем кадета."
+    }
+    ItemPhysAttributes ItemPhysicalAttributes "{52C8D601FF1548C9}" {
+     Weight 1.5
+     SizeSetupStrategy Manual
+     ItemDimensions 29 33 30
+     ItemVolume 2500
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{52D2D35767351900}" {
+      CameraDistanceToItem 1.5
+      CameraOffset 0 -0.02 0
+      PreviewWornModel 0
+     }
+    }
+   }
+  }
+  SCR_ItemOutfitFactionComponent "{618AD7BB075F1045}" {
+   m_OutfitDataHolder SCR_OutfitFactionDataHolder "{61A8D96650B5696D}" {
+    m_aOutfitFactionData {
+     SCR_OutfitFactionData "{61A8D96650441EDE}" {
+      m_AffiliatedFactionKey "SW_IMP"
+      m_iOutfitFactionValue 15
+     }
+    }
+   }
+  }
+  SCR_SoundDataComponent "{5B18D20B1F8073E0}" {
+   m_aAudioSourceConfiguration {
+    SCR_AudioSourceConfiguration "{5B18D20930D9E274}" {
+     m_sSoundProject "{0737072109E39224}Sounds/Items/_SharedData/Drop/Items_Drop_Helmet.acp"
+    }
+   }
+  }
+  BaseLoadoutClothComponent "{5112706CD4157AF8}" {
+   AreaType LoadoutHeadCoverArea "{5A68DCDCC87D9EB5}" {
+   }
+   WornModel "{25959AE5251CD9D4}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Helmet_01.xob"
+   ItemModel "{707F4D15DF8271C7}Assets/Characters/SW_TK/Cadet/SW_TK_Cadet_Helmet_01_item.xob"
+   SoundInt 110
+  }
+  ActionsManagerComponent "{5112706CD4157AC9}" {
+   ActionContexts {
+    UserActionContext "{5112706CD4157AF3}" {
+     Position PointInfo "{5112706CD4157AF0}" {
+      Offset 0 0.1 0
+     }
+    }
+   }
+  }
+ }
+}

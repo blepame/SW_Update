@@ -1,0 +1,11 @@
+SCR_EditorModeEntity {
+ ID "54F0A77282A3AA3B"
+ components {
+  SCR_PlacingEditorComponent "{5145484399BAA2E7}" {
+   m_Registries {
+    SCR_PlaceableEntitiesRegistry "{5A11C0DE0000007A}" : "{5A11C0DE00000079}Configs/SW/SW_PlaceableEntities.conf" {
+    }
+   }
+  }
+ }
+}

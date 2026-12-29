@@ -1,0 +1,91 @@
+//! Chat command for admins of SW_Permissions, junior admins cannot ban:
+//! #swadmin kick <playerId> | ban <playerId> <minutes> | tp <playerId> | bring <playerId>
+class SW_AdminCommand : ScrServerCommand
+{
+	protected static const string USAGE = "Usage: #swadmin kick <id> | ban <id> <minutes> | tp <id> | bring <id>, ids: #swrole list";
+
+	override string GetKeyword()
+	{
+		return "swadmin";
+	}
+
+	override bool IsServerSide()
+	{
+		return true;
+	}
+
+	override int RequiredRCONPermission()
+	{
+		return ERCONPermissions.PERMISSIONS_ADMIN;
+	}
+
+	//! The vanilla chat roles are not used, rights are checked by SW_Permissions.
+	override int RequiredChatPermission()
+	{
+		return EPlayerRole.NONE;
+	}
+
+	override ref ScrServerCmdResult OnChatServerExecution(array<string> argv, int playerId)
+	{
+		if (SW_Permissions.AdminLevel(playerId) < SW_Permissions.LEVEL_JUNIOR)
+		{
+			Print(string.Format("SW: player %1 was denied #swadmin", playerId), LogLevel.WARNING);
+			return ScrServerCmdResult("Only an admin can do this", EServerCmdResultType.ERR);
+		}
+
+		if (argv.Count() < 3)
+			return ScrServerCmdResult(USAGE, EServerCmdResultType.PARAMETERS);
+
+		string action = argv[1];
+		int target = argv[2].ToInt();
+		string name = GetGame().GetPlayerManager().GetPlayerName(target);
+		if (target < 1 || name.IsEmpty())
+			return ScrServerCmdResult("Player not found, see #swrole list", EServerCmdResultType.ERR);
+
+		int minutes;
+		if (argv.Count() > 3)
+			minutes = argv[3].ToInt();
+
+		string error = SW_StaffActions.DoAdmin(playerId, target, action, minutes);
+		if (!error.IsEmpty())
+			return ScrServerCmdResult(error, EServerCmdResultType.ERR);
+
+		return ScrServerCmdResult(string.Format("Done: %1 %2", action, name), EServerCmdResultType.OK);
+	}
+
+	override ref ScrServerCmdResult OnChatClientExecution(array<string> argv, int playerId)
+	{
+		return ScrServerCmdResult(string.Empty, EServerCmdResultType.OK);
+	}
+
+	override ref ScrServerCmdResult OnRCONExecution(array<string> argv)
+	{
+		return ScrServerCmdResult("Use the chat", EServerCmdResultType.ERR);
+	}
+
+	override ref ScrServerCmdResult OnUpdate()
+	{
+		return ScrServerCmdResult(string.Empty, EServerCmdResultType.OK);
+	}
+}
+
+//! A character is moved by the machine that controls it, so the server asks the owner.
+modded class SCR_PlayerController
+{
+	//! Server only.
+	void SW_Teleport(vector position)
+	{
+		IEntity body = GetGame().GetPlayerManager().GetPlayerControlledEntity(GetPlayerId());
+		// In a vehicle the vehicle is moved, the server has to do that as well.
+		if (body && body.GetRootParent() != body)
+			SCR_Global.TeleportPlayer(GetPlayerId(), position);
+
+		Rpc(SW_TeleportOwner, position);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void SW_TeleportOwner(vector position)
+	{
+		SCR_Global.TeleportPlayer(GetPlayerId(), position);
+	}
+}

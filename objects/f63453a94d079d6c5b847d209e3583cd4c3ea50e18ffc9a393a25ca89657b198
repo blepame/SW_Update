@@ -1,0 +1,27 @@
+SCR_AIGroup : "{5BEA04939D148B1D}Prefabs/Groups/INDFOR/Group_FIA_FireTeam.et" {
+ ID "0000000000000001"
+ components {
+  SCR_EditableGroupComponent "{50D291F6C83FA532}" {
+   m_UIInfo SCR_EditableGroupUIInfo "{5298E609432D192D}" {
+    Name "Империя: огневая группа"
+    m_sFaction "SW_IMP"
+    m_aAuthoredLabels + {
+     1001 20100
+    }
+    m_bUseUIInfoName 1
+    m_MilitarySymbol SCR_MilitarySymbol "{5DA097D8927620B3}" {
+     m_Identity BLUFOR
+    }
+   }
+  }
+  SCR_GroupIdentityComponent "{56366C5C50AD3CF2}" {
+   m_MilitarySymbol SCR_MilitarySymbol "{56366C5C4E32A359}" {
+    m_Identity BLUFOR
+   }
+  }
+ }
+ m_faction "SW_IMP"
+ m_aUnitPrefabSlots {
+  "{C875740827F44FC4}Prefabs/Characters/NPC/SW_Character_NPC_Rifleman.et" "{C875740827F44FC4}Prefabs/Characters/NPC/SW_Character_NPC_Rifleman.et" "{C875740827F44FC4}Prefabs/Characters/NPC/SW_Character_NPC_Rifleman.et" "{33E9E67F136D1599}Prefabs/Characters/NPC/SW_Character_NPC_Medic.et"
+ }
+}

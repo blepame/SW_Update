@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{266A7E8065A7DB96}Assets/Characters/SW_Scout/Helmet/Data/SW_Scout_01_Helmet.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

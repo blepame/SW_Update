@@ -1,0 +1,17 @@
+TracerProjectile : "{A0CEFA7FA41091F7}Prefabs/Weapons/Ammo/Ammo_556x45_Tracer_M856.et" {
+ ID "5272CBA9D194F842"
+ components {
+  ShellMoveComponent "{851AA4A2AE0A5691}" {
+   InitSpeed 600
+   DispersionMultiplier 1
+   ProjectileEffects {
+    ProjectileDamage "{554B03F12169A7B6}" {
+     DamageValue 1
+    }
+   }
+  }
+ }
+ ProjectileModel "{7081040AE8A43161}Assets/Weapons/SW_E11/SW_E11_Bolt.xob"
+ "Tracer Burn Start After" 0
+ "Tracer Burn Time" 4
+}

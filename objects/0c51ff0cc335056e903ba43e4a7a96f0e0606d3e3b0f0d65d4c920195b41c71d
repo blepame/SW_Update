@@ -1,0 +1,4 @@
+MatPBRBasic : "{5CDDE2709BA9A5EE}Assets/_BaseMaterials/Characters_MatPBRBasic.emat" {
+ BCRMap "{441B058398454AAD}Assets/Characters/SW_TK/Data/SW_TK_Trim_BCR.edds"
+ NMOMap "{2EE313AE8A834549}Assets/Characters/SW_TK/Data/SW_TK_Trim_NMO.edds"
+}

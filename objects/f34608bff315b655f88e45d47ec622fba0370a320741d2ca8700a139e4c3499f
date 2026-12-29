@@ -1,0 +1,93 @@
+//! Chat command: #swrank me  |  up <playerId>  |  down <playerId>  |  set <rank> <playerId>
+//! "me" is for everyone. Changes are for captains (only ranks marked for them, never their
+//! own) and admins (any rank), never for someone above or equal to the caller.
+class SW_RankCommand : ScrServerCommand
+{
+	protected static const string USAGE = "Usage: #swrank me | up <id> | down <id> | set <rank> <id>, ids: #swrole list";
+
+	override string GetKeyword()
+	{
+		return "swrank";
+	}
+
+	override bool IsServerSide()
+	{
+		return true;
+	}
+
+	override int RequiredRCONPermission()
+	{
+		return ERCONPermissions.PERMISSIONS_ADMIN;
+	}
+
+	//! The vanilla chat roles are not used, rights are checked by SW_Permissions.
+	override int RequiredChatPermission()
+	{
+		return EPlayerRole.NONE;
+	}
+
+	override ref ScrServerCmdResult OnChatServerExecution(array<string> argv, int playerId)
+	{
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		if (!logic || logic.GetRankCount() < 2)
+			return ScrServerCmdResult("Ranks are not available in this world", EServerCmdResultType.ERR);
+
+		if (argv.Count() < 2)
+			return ScrServerCmdResult(USAGE, EServerCmdResultType.PARAMETERS);
+
+		string action = argv[1];
+		if (action == "me")
+			return ScrServerCmdResult("Your rank: " + logic.GetRankAt(logic.GetPlayerRankIndex(playerId)).m_sTitle, EServerCmdResultType.OK);
+
+		if (SW_Permissions.AdminLevel(playerId) < SW_Permissions.LEVEL_ADMIN && !SW_Permissions.IsCaptain(playerId))
+		{
+			Print(string.Format("SW: player %1 was denied #swrank", playerId), LogLevel.WARNING);
+			return ScrServerCmdResult("Only an admin or a captain can change ranks", EServerCmdResultType.ERR);
+		}
+
+		int idArg = 2;
+		if (action == "set")
+			idArg = 3;
+
+		if ((action != "up" && action != "down" && action != "set") || argv.Count() <= idArg)
+			return ScrServerCmdResult(USAGE, EServerCmdResultType.PARAMETERS);
+
+		int target = argv[idArg].ToInt();
+		string name = GetGame().GetPlayerManager().GetPlayerName(target);
+		if (target < 1 || name.IsEmpty())
+			return ScrServerCmdResult("Player not found, see #swrole list", EServerCmdResultType.ERR);
+
+		int current = logic.GetPlayerRankIndex(target);
+		int wanted = current + 1;
+		if (action == "down")
+			wanted = current - 1;
+		else if (action == "set")
+			wanted = logic.FindRankIndex(argv[2]);
+
+		bool saved;
+		string error = SW_StaffActions.SetRank(playerId, target, wanted, saved);
+		if (!error.IsEmpty())
+			return ScrServerCmdResult(error, EServerCmdResultType.ERR);
+
+		string note = "";
+		if (!saved)
+			note = ", NOT saved after leaving";
+
+		return ScrServerCmdResult(string.Format("%1 is now %2%3", name, logic.GetRankAt(wanted).m_sTitle, note), EServerCmdResultType.OK);
+	}
+
+	override ref ScrServerCmdResult OnChatClientExecution(array<string> argv, int playerId)
+	{
+		return ScrServerCmdResult(string.Empty, EServerCmdResultType.OK);
+	}
+
+	override ref ScrServerCmdResult OnRCONExecution(array<string> argv)
+	{
+		return ScrServerCmdResult("Use the chat", EServerCmdResultType.ERR);
+	}
+
+	override ref ScrServerCmdResult OnUpdate()
+	{
+		return ScrServerCmdResult(string.Empty, EServerCmdResultType.OK);
+	}
+}

@@ -1,0 +1,143 @@
+AudioClass {
+ sounds {
+  SoundClass {
+   id 8201
+   name "SOUND_SHOT"
+   version 5
+   tl 542 -101
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 6162
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    48 0
+   }
+   priority 60
+   outState 1035
+   outStatePort 7175
+   bypassVolumeTest 1
+   speedOfSoundSimulation 1
+   static 1
+  }
+ }
+ mixers {
+  MixerClass {
+   id 1035
+   name "OutputState 1"
+   version 4
+   tl 781 -105
+   res "{B764D803219C775E}Sounds/FinalMix.afm"
+   ins {
+    ConnectionsClass connections {
+     id 7175
+     links {
+      ConnectionClass connection {
+       id 8201
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    8 0
+   }
+   path "{B764D803219C775E}Sounds/FinalMix.afm"
+   inputs {
+    "WPN_Handling" "WPN_Shots" "WPN_Explosions" "WNP_BulletHits" "CHAR" "ENV_AMB_2D" "VEH_Animations" "Impacts" "Dialogue" "Music" "ENV_Doors" "VEH_Engine" "VEH_Tires" "VON" "SFX" "SFX_Reverb" "VON_Reverb" "Dialogue_Reverb" "Impacts_EXT" "ENV_AMB_3D" "WPN_SonicCracks" "CHAR_Gear" "PA" "SFX_Reverb_Exterior" "UI" "ENV_AMB_3D_Reverb_Exterior" "SFX_Direct" "SFX_Reverb_Small" "SFX_Reverb_Medium" "SFX_Reverb_Large"
+   }
+  }
+ }
+ shaders {
+  ShaderClass {
+   id 6162
+   name "Shader_1"
+   version 5
+   tl 233 -105
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 10268
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 7187
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 2052
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+ }
+ amplitudes {
+  AmplitudeClass {
+   id 7187
+   name "Amplitude"
+   version 5
+   tl 228 -185
+   curve "1/r"
+   innerRange 8
+   outerRange 1200
+   slopeFactor 2
+  }
+ }
+ banks_local {
+  BankLocalClass {
+   id 2052
+   name "E11_Shot"
+   version 7
+   tl 0 -80
+   Volume 0
+   "Volume variance" 1
+   "Pitch variance" 1
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{EC10DB3B7C4E62F0}Sounds/SW_E11/SW_E11_Shot_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{750E62A261A95360}Sounds/SW_E11/SW_E11_Shot_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{02040A2A950BBC10}Sounds/SW_E11/SW_E11_Shot_03.wav"
+     Index 2
+    }
+   }
+  }
+ }
+ spatialities {
+  SpatialityClass {
+   id 10268
+   name "Spatiality"
+   version 5
+   tl 228 -271
+   spatialFactor 1
+  }
+ }
+ version 1
+}

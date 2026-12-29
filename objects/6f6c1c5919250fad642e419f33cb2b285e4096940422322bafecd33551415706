@@ -1,0 +1,6 @@
+//! Own content filter of the mod in the Game Master content browser.
+//! The number is also written in Configs/Core/EditableEntityCore.conf and in PrefabsEditable/SW.
+modded enum EEditableEntityLabel
+{
+	SW_CONTENT_TLOE = 20100
+}

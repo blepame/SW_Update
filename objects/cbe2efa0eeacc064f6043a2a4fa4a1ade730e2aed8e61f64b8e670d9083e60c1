@@ -1,0 +1,56 @@
+MetaFileClass {
+ Name "{4BB227A7F6E514B3}Assets/Characters/SW_TK/Suit/SW_TK_Gloves_01_item.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{5FAC8C6E754D9424}" {
+     SourceMaterial "SW_TK_G27"
+     AssignedMaterial "{A7B34053756B93F4}Assets/Characters/SW_TK/Suit/Data/SW_TK_G27.emat"
+    }
+    MaterialAssignClass "{C528EF9C0663C3EC}" {
+     SourceMaterial "SW_TK_Plate"
+     AssignedMaterial "{68D78C9C60AD56F5}Assets/Characters/SW_TK/Suit/Data/SW_TK_Plate.emat"
+    }
+   }
+   MeshParams {
+    MeshParam SW_TK_Gloves_01_item {
+    }
+   }
+   GeometryParams {
+    GeometryParam UCX_SW_TK_Gloves_01_item {
+     LayerPreset "ItemFireView"
+     SurfaceProperties {
+      "{6A7CBD6BBCFC5148}Common/Materials/Game/Plastic/plastic_6mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+   }
+   Common TXOCommonClass "{6B3500230A64437C}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.1.2"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{6B3500230A6440E8}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{6B3500230A6440AE}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{6B3500230A644078}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{6B3500230A644007}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{6B3500230A6441D7}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

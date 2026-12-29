@@ -1,0 +1,25 @@
+SCR_PlaceableEntitiesRegistry {
+ m_sAddon "SW_Empire_MVP"
+ m_bExposed 1
+ m_Prefabs {
+  "{33E9E67F136D1599}Prefabs/Characters/NPC/SW_Character_NPC_Medic.et"
+  "{C875740827F44FC4}Prefabs/Characters/NPC/SW_Character_NPC_Rifleman.et"
+  "{C0A516BED041E4D9}Prefabs/Characters/NPC/SW_Character_NPC_SpecTrooper.et"
+  "{DBB64BB4B152005E}Prefabs/Groups/IMP/SW_Group_IMP_FireTeam.et"
+  "{7264A77D3D611E74}Prefabs/Groups/IMP/SW_Group_IMP_Sentry.et"
+  "{76D5B5D8270A0632}Prefabs/Groups/IMP/SW_Group_IMP_SpecOps.et"
+  "{A6530F9E3A1E90E6}Prefabs/Groups/IMP/SW_Group_IMP_Squad.et"
+  "{0763F7DF50C712D2}Prefabs/Characters/REB/SW_Character_REB_Rifleman.et"
+  "{F951240C295017CB}Prefabs/Characters/REB/SW_Character_REB_Leader.et"
+  "{54503963032C8BF2}Prefabs/Characters/REB/SW_Character_REB_Gunner.et"
+  "{EB4F7ABFA8258F77}Prefabs/Characters/REB/SW_Character_REB_Medic.et"
+  "{55D80A8CD847DFC5}Prefabs/Characters/REB/SW_Character_REB_Marksman.et"
+  "{00CE4A8C8850B1C9}Prefabs/Groups/REB/SW_Group_REB_FireTeam.et"
+  "{B9EF05CFDA9F79EB}Prefabs/Groups/REB/SW_Group_REB_Squad.et"
+  "{B4170691C490F84F}Prefabs/Groups/REB/SW_Group_REB_Sentry.et"
+  "{5A11C0DE00000074}PrefabsEditable/SW/E_SW_Crate_Imperial.et"
+  "{5A11C0DE00000078}PrefabsEditable/SW/E_SW_ArsenalBox.et"
+  "{5A11C0DE00000138}PrefabsEditable/SW/E_SW_WardrobeBox.et"
+  "{5A11C0DE000000A7}PrefabsEditable/SW/E_SW_StarDestroyer.et"
+ }
+}

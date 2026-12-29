@@ -1,0 +1,195 @@
+//! Server memory of granted roles and ranks. Those of players with an ID or a pass survive restarts.
+class SW_RoleRegistry
+{
+	protected static ref map<string, ref SW_SavedPlayer> s_mPlayers = new map<string, ref SW_SavedPlayer>();
+
+	//! Identity ID survives reconnects and restarts. Without one the role lasts only until
+	//! disconnect, never tied to the player name, because anyone can take that name.
+	//! Exception for solo tests only: the -swDevNames server parameter.
+	protected static string GetKey(int playerId)
+	{
+		string id = SW_Permissions.GetIdentity(playerId);
+		if (!id.IsEmpty())
+			return id;
+
+		if (UseNames())
+			return "name:" + GetGame().GetPlayerManager().GetPlayerName(playerId);
+
+		return "session:" + playerId;
+	}
+
+	protected static bool UseNames()
+	{
+		string param;
+		return System.GetCLIParam("swDevNames", param);
+	}
+
+	//! Reads the saved roles, server only.
+	static void Init()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		s_mPlayers.Clear();
+		array<ref SW_SavedPlayer> saved = {};
+		SW_RoleStorage.Load(saved);
+
+		foreach (SW_SavedPlayer player : saved)
+		{
+			if (!player)
+				continue;
+
+			// Name keys are trusted only in the test mode.
+			if (UUID.IsUUID(player.id) || (UseNames() && player.id.StartsWith("name:")))
+				s_mPlayers.Set(player.id, player);
+		}
+
+		Print(string.Format("SW: loaded %1 saved roles", s_mPlayers.Count()), LogLevel.NORMAL);
+		if (UseNames())
+			Print("SW: -swDevNames is on, roles follow player names. Never use it with other players.", LogLevel.WARNING);
+	}
+
+	static string GetRole(int playerId)
+	{
+		SW_SavedPlayer player;
+		if (!s_mPlayers.Find(GetKey(playerId), player))
+			return string.Empty;
+
+		return player.role;
+	}
+
+	//! True if this player was ever given a role or rank that is kept.
+	static bool IsSaved(int playerId)
+	{
+		string key = GetKey(playerId);
+		return UUID.IsUUID(key) && s_mPlayers.Contains(key);
+	}
+
+	//! False when the role will not survive a restart.
+	static bool SetRole(int playerId, string role)
+	{
+		SW_SavedPlayer player = GetOrCreate(playerId);
+		if (player.role != role)
+			player.command = string.Empty;
+
+		player.role = role;
+		return Store(player);
+	}
+
+	static string GetRank(int playerId)
+	{
+		SW_SavedPlayer player;
+		if (!s_mPlayers.Find(GetKey(playerId), player))
+			return string.Empty;
+
+		return player.rank;
+	}
+
+	//! False when the rank will not survive a restart.
+	static bool SetRank(int playerId, string rank)
+	{
+		SW_SavedPlayer player = GetOrCreate(playerId);
+		player.rank = rank;
+		return Store(player);
+	}
+
+	//! True if the player is the commander of the role they have now.
+	static bool IsCommander(int playerId)
+	{
+		SW_SavedPlayer player;
+		return s_mPlayers.Find(GetKey(playerId), player) && IsCommander(player);
+	}
+
+	protected static bool IsCommander(notnull SW_SavedPlayer player)
+	{
+		return !player.command.IsEmpty() && player.command == player.role;
+	}
+
+	//! Is somebody other than this player the commander of the role, offline ones included.
+	//! \param[out] name of that commander, may be empty
+	static bool HasOtherCommander(string role, int playerId, out string name)
+	{
+		name = string.Empty;
+		string own = GetKey(playerId);
+		foreach (string key, SW_SavedPlayer player : s_mPlayers)
+		{
+			if (key == own || player.role != role || !IsCommander(player))
+				continue;
+
+			name = player.name;
+			return true;
+		}
+
+		return false;
+	}
+
+	//! Makes the player the only commander of their role, or takes the post away.
+	//! False when the change will not survive a restart.
+	static bool SetCommander(int playerId, bool commander)
+	{
+		SW_SavedPlayer player = GetOrCreate(playerId);
+		if (!commander)
+		{
+			player.command = string.Empty;
+			return Store(player);
+		}
+
+		foreach (SW_SavedPlayer other : s_mPlayers)
+		{
+			if (other.command == player.role)
+				other.command = string.Empty;
+		}
+
+		player.command = player.role;
+		return Store(player);
+	}
+
+	protected static SW_SavedPlayer GetOrCreate(int playerId)
+	{
+		string key = GetKey(playerId);
+		SW_SavedPlayer player;
+		if (!s_mPlayers.Find(key, player))
+		{
+			player = new SW_SavedPlayer();
+			player.id = key;
+			s_mPlayers.Set(key, player);
+		}
+
+		player.name = GetGame().GetPlayerManager().GetPlayerName(playerId);
+		return player;
+	}
+
+	protected static bool Store(SW_SavedPlayer player)
+	{
+		if (player.id.StartsWith("session:"))
+			return false;
+
+		array<ref SW_SavedPlayer> saved = {};
+		foreach (string id, SW_SavedPlayer entry : s_mPlayers)
+		{
+			if (!id.StartsWith("session:"))
+				saved.Insert(entry);
+		}
+
+		return SW_RoleStorage.Save(saved);
+	}
+
+	//! How many players other than this one hold the role, offline ones included.
+	static int CountOthers(string role, int playerId)
+	{
+		string own = GetKey(playerId);
+		int count;
+		foreach (string key, SW_SavedPlayer player : s_mPlayers)
+		{
+			if (player.role == role && key != own)
+				count++;
+		}
+
+		return count;
+	}
+
+	static void OnPlayerDisconnected(int playerId)
+	{
+		s_mPlayers.Remove("session:" + playerId);
+	}
+}

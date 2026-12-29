@@ -1,0 +1,303 @@
+//! The only place that decides who may do what. Server only, everything is denied by default.
+//! Rights come from a file in the server profile (not part of the mod, never in Git):
+//! $profile:SW/permissions.json with identity ID lists, see the constants below.
+//! The owner (4) is above everyone and has every right. Below are two separate ladders:
+//! admins head (3) > admin (2) > junior (1), and Game Masters. Admin rights do not include
+//! Game Master. Owners are appointed only in the file, never from the game.
+//! For local tests the -swClaimCode server parameter prints a one-time code to the server
+//! console (#swclaim <code>): owner until the player leaves.
+class SW_Permissions
+{
+	static const string OWNERS = "owners";
+	static const string HEAD_ADMINS = "headAdmins";
+	static const string ADMINS = "admins";
+	static const string JUNIOR_ADMINS = "juniorAdmins";
+	static const string HEAD_GAME_MASTERS = "headGameMasters";
+	static const string GAME_MASTERS = "gameMasters";
+	static const string JUNIOR_GAME_MASTERS = "juniorGameMasters";
+	static const string CAPTAINS = "captains";
+
+	static const int LEVEL_JUNIOR = 1;
+	static const int LEVEL_ADMIN = 2;
+	static const int LEVEL_HEAD = 3;
+	static const int LEVEL_OWNER = 4;
+
+	protected static const string FOLDER = "$profile:SW";
+	protected static const string FILE_PATH = "$profile:SW/permissions.json";
+	protected static const string BACKUP_PATH = "$profile:SW/permissions.backup.json";
+	protected static const int MAX_CLAIM_ATTEMPTS = 5;
+
+	//! Rights kept only until the player disconnects: "group:playerId".
+	protected static ref set<string> s_aSession = new set<string>();
+	protected static string s_sClaimCode;
+	protected static int s_iFailedClaims;
+
+	//! The player list checks many rights at once, so the file is read at most once a second.
+	protected static const int CACHE_MS = 1000;
+	protected static ref map<string, ref array<string>> s_mCache;
+	protected static int s_iCacheTime;
+	protected static int s_iErrorTime;
+
+	//! Identity ID from the game, otherwise the number of the player's pass (SW_Pass), empty
+	//! without both. The only place to change if the platform starts to give real IDs.
+	static string GetIdentity(int playerId)
+	{
+		UUID id = SCR_PlayerIdentityUtils.GetPlayerIdentityId(playerId);
+		// "00bbbddd-..." is the game's test stand-in made from the player name, anyone can copy it.
+		if (id.IsNull() || id.StartsWith("00bbbddd-"))
+			return SW_Pass.GetNumber(playerId);
+
+		return id;
+	}
+
+	//! True if the player is listed in exactly this group.
+	static bool Has(int playerId, string group)
+	{
+		if (!Replication.IsServer() || playerId <= 0)
+			return false;
+
+		if (s_aSession.Contains(SessionKey(playerId, group)))
+			return true;
+
+		string id = GetIdentity(playerId);
+		if (id.IsEmpty())
+			return false;
+
+		// Edits of the file work without a restart, see CACHE_MS.
+		array<string> ids = {};
+		return ReadGroup(group, ids) && ids.Contains(id);
+	}
+
+	static bool HasAny(int playerId)
+	{
+		foreach (string group : AllGroups())
+		{
+			if (Has(playerId, group))
+				return true;
+		}
+
+		return false;
+	}
+
+	static bool IsOwner(int playerId)
+	{
+		return Has(playerId, OWNERS);
+	}
+
+	static int AdminLevel(int playerId)
+	{
+		if (IsOwner(playerId))
+			return LEVEL_OWNER;
+
+		if (Has(playerId, HEAD_ADMINS))
+			return LEVEL_HEAD;
+
+		if (Has(playerId, ADMINS))
+			return LEVEL_ADMIN;
+
+		if (Has(playerId, JUNIOR_ADMINS))
+			return LEVEL_JUNIOR;
+
+		return 0;
+	}
+
+	static bool IsCaptain(int playerId)
+	{
+		return Has(playerId, CAPTAINS);
+	}
+
+	static bool IsGameMaster(int playerId)
+	{
+		return IsOwner(playerId) || Has(playerId, HEAD_GAME_MASTERS) || Has(playerId, GAME_MASTERS) || Has(playerId, JUNIOR_GAME_MASTERS);
+	}
+
+	//! May this player change the role or rank of the target: only of people below them.
+	static bool MayManage(int playerId, int target)
+	{
+		int level = AdminLevel(playerId);
+		if (level >= LEVEL_ADMIN)
+			return playerId == target || AdminLevel(target) < level;
+
+		if (!IsCaptain(playerId))
+			return false;
+
+		return playerId == target || (AdminLevel(target) == 0 && !IsCaptain(target));
+	}
+
+	//! Puts an online player into a group. Without an ID or a pass the right lasts until they
+	//! leave. \return false if nothing could be granted.
+	static bool Grant(int target, string group, out bool saved)
+	{
+		saved = false;
+		string id = GetIdentity(target);
+		if (id.IsEmpty())
+		{
+			s_aSession.Insert(SessionKey(target, group));
+			return true;
+		}
+
+		saved = WriteGroup(group, id, true);
+		return saved;
+	}
+
+	//! Takes a group from an online player.
+	static bool Revoke(int target, string group)
+	{
+		s_aSession.RemoveItem(SessionKey(target, group));
+
+		string id = GetIdentity(target);
+		if (id.IsEmpty())
+			return true;
+
+		return WriteGroup(group, id, false);
+	}
+
+	//! Takes a group from a player who is not on the server, by the ID written in the file.
+	static bool RevokeIdentity(string id, string group)
+	{
+		return WriteGroup(group, id, false);
+	}
+
+	static bool ReadGroup(string group, out notnull array<string> ids)
+	{
+		ids.Clear();
+		int now = System.GetTickCount();
+		if (!s_mCache || now - s_iCacheTime >= CACHE_MS)
+		{
+			s_mCache = null;
+			JsonLoadContext context = new JsonLoadContext();
+			if (!FileIO.FileExists(FILE_PATH) || !context.LoadFromFile(FILE_PATH))
+			{
+				// Many rights are checked at once, one message a second is enough.
+				if (now - s_iErrorTime >= CACHE_MS)
+				{
+					s_iErrorTime = now;
+					Print("SW: " + FILE_PATH + " is missing or damaged (check quotes, commas and brackets), nobody has rights", LogLevel.ERROR);
+				}
+
+				return false;
+			}
+
+			map<string, ref array<string>> groups = new map<string, ref array<string>>();
+			array<string> all = AllGroups();
+			foreach (string name : all)
+			{
+				array<string> listed = {};
+				context.ReadValue(name, listed);
+				groups.Set(name, listed);
+			}
+
+			s_mCache = groups;
+			s_iCacheTime = now;
+		}
+
+		array<string> cached = s_mCache.Get(group);
+		if (cached)
+			ids.Copy(cached);
+
+		return true;
+	}
+
+	protected static string SessionKey(int playerId, string group)
+	{
+		return group + ":" + playerId;
+	}
+
+	protected static array<string> AllGroups()
+	{
+		return {OWNERS, HEAD_ADMINS, ADMINS, JUNIOR_ADMINS, HEAD_GAME_MASTERS, GAME_MASTERS, JUNIOR_GAME_MASTERS, CAPTAINS};
+	}
+
+	//! Rewrites the file with one ID added or removed. A file that cannot be read is left alone.
+	protected static bool WriteGroup(string group, string id, bool add)
+	{
+		JsonLoadContext loaded = new JsonLoadContext();
+		if (!FileIO.FileExists(FILE_PATH) || !loaded.LoadFromFile(FILE_PATH))
+		{
+			Print("SW: cannot read " + FILE_PATH + ", nothing changed", LogLevel.ERROR);
+			return false;
+		}
+
+		PrettyJsonSaveContext context = new PrettyJsonSaveContext();
+		foreach (string name : AllGroups())
+		{
+			array<string> ids = {};
+			loaded.ReadValue(name, ids);
+			if (name == group)
+			{
+				ids.RemoveItem(id);
+				if (add)
+					ids.Insert(id);
+			}
+
+			context.WriteValue(name, ids);
+		}
+
+		s_mCache = null;
+		FileIO.CopyFile(FILE_PATH, BACKUP_PATH);
+		if (!context.SaveToFile(FILE_PATH))
+		{
+			Print("SW: cannot save " + FILE_PATH, LogLevel.ERROR);
+			return false;
+		}
+
+		return true;
+	}
+
+	//! Creates an empty rights file and, if asked for, the one-time code.
+	static void Init()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (!FileIO.FileExists(FILE_PATH))
+		{
+			FileIO.MakeDirectory(FOLDER);
+
+			array<string> nobody = {};
+			PrettyJsonSaveContext context = new PrettyJsonSaveContext();
+			foreach (string name : AllGroups())
+				context.WriteValue(name, nobody);
+
+			if (context.SaveToFile(FILE_PATH))
+				Print("SW: created empty rights file " + FILE_PATH, LogLevel.NORMAL);
+			else
+				Print("SW: cannot create rights file " + FILE_PATH, LogLevel.ERROR);
+		}
+
+		string param;
+		if (s_sClaimCode.IsEmpty() && System.GetCLIParam("swClaimCode", param))
+			NewClaimCode();
+	}
+
+	static bool Claim(int playerId, string code)
+	{
+		if (!Replication.IsServer() || playerId <= 0 || s_sClaimCode.IsEmpty() || s_iFailedClaims >= MAX_CLAIM_ATTEMPTS)
+			return false;
+
+		if (code != s_sClaimCode)
+		{
+			s_iFailedClaims++;
+			Print(string.Format("SW: player %1 entered a wrong admin code (%2 of %3)", playerId, s_iFailedClaims, MAX_CLAIM_ATTEMPTS), LogLevel.WARNING);
+			return false;
+		}
+
+		s_aSession.Insert(SessionKey(playerId, OWNERS));
+		Print(string.Format("SW: player %1 became owner by code", playerId), LogLevel.WARNING);
+		NewClaimCode();
+		return true;
+	}
+
+	static void OnPlayerDisconnected(int playerId)
+	{
+		foreach (string group : AllGroups())
+			s_aSession.RemoveItem(SessionKey(playerId, group));
+	}
+
+	protected static void NewClaimCode()
+	{
+		string random = UUID.GenV4();
+		s_sClaimCode = random.Substring(0, 8);
+		Print("SW: one-time admin code: #swclaim " + s_sClaimCode, LogLevel.WARNING);
+	}
+}

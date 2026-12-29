@@ -1,0 +1,131 @@
+//! Recognises players on servers that give no identity ID (the mod is not in the Workshop).
+//! The player's machine keeps a random key in its profile and shows the server a pass made
+//! from it. The server keeps only the number of the pass (SHA-256), so neither its files nor
+//! its log let anybody enter as another player.
+//! Every server gets a different pass from the same key, so the host of another server with
+//! this mod cannot use what he received here. The server is known by the -swServer parameter
+//! of the join file (survives a change of the address), without it by the address.
+class SW_Pass
+{
+	protected static const string FOLDER = "$profile:SW";
+	protected static const string FILE_PATH = "$profile:SW/pass.json";
+	protected static const string BACKUP_PATH = "$profile:SW/pass.backup.json";
+	protected static const string NOTE = "Secret. Do not send this file to anyone: it lets them play as you.";
+	protected static const string NUMBER_NAMESPACE = "7c1f0b52-3a0e-4d6b-9b57-2f4c8e61d0a3";
+
+	//! Server: pass number of every connected player who showed one.
+	protected static ref map<int, string> s_mNumbers = new map<int, string>();
+
+	//! Server: empty when the player showed no pass.
+	static string GetNumber(int playerId)
+	{
+		string number;
+		s_mNumbers.Find(playerId, number);
+		return number;
+	}
+
+	//! Server: accepts the pass a client showed. \return false if it is not a pass.
+	static bool Register(int playerId, string pass)
+	{
+		UUID id = pass;
+		if (!Replication.IsServer() || playerId <= 0 || s_mNumbers.Contains(playerId))
+			return false;
+
+		if (!UUID.IsUUID(pass) || id.IsNull() || id.GetVersion() != 8)
+			return false;
+
+		// The same pass can be written in capitals, it must stay the same number.
+		pass.ToLower();
+		string number = UUID.GenV8(NUMBER_NAMESPACE, pass);
+
+		// Usually the same player after a crash, whose old connection is still open.
+		array<int> same = {};
+		foreach (int other, string known : s_mNumbers)
+		{
+			if (known == number)
+				same.Insert(other);
+		}
+
+		foreach (int old : same)
+		{
+			Print(string.Format("SW: pass %1 came again, player %2 is replaced by %3", number, old, playerId), LogLevel.WARNING);
+			s_mNumbers.Remove(old);
+			GetGame().GetPlayerManager().KickPlayer(old, PlayerManagerKickReason.DUPLICATE_PLAYER_IDENTITY, 0);
+		}
+
+		s_mNumbers.Set(playerId, number);
+		return true;
+	}
+
+	static void OnPlayerDisconnected(int playerId)
+	{
+		s_mNumbers.Remove(playerId);
+	}
+
+	//! Client: the pass for the server this game was started for.
+	static string GetOwnPass()
+	{
+		string server;
+		if (!System.GetCLIParam("swServer", server) || server.IsEmpty())
+		{
+			System.GetCLIParam("client", server);
+			server = "address:" + server;
+		}
+
+		server.ToLower();
+		return UUID.GenV8(GetOwnKey(), server);
+	}
+
+	protected static UUID GetOwnKey()
+	{
+		string key;
+		if (Read(FILE_PATH, key))
+			return key;
+
+		if (Read(BACKUP_PATH, key))
+		{
+			FileIO.CopyFile(BACKUP_PATH, FILE_PATH);
+			return key;
+		}
+
+		key = UUID.GenV4();
+		FileIO.MakeDirectory(FOLDER);
+		PrettyJsonSaveContext context = new PrettyJsonSaveContext();
+		context.WriteValue("note", NOTE);
+		context.WriteValue("key", key);
+		if (!context.SaveToFile(FILE_PATH) || !FileIO.CopyFile(FILE_PATH, BACKUP_PATH))
+			Print("SW: cannot save the pass, the server will not remember this player", LogLevel.ERROR);
+
+		return key;
+	}
+
+	protected static bool Read(string path, out string key)
+	{
+		JsonLoadContext context = new JsonLoadContext();
+		return FileIO.FileExists(path) && context.LoadFromFile(path) && context.ReadValue("key", key) && UUID.IsUUID(key);
+	}
+}
+
+modded class SCR_PlayerController
+{
+	//! Server only.
+	void SW_AskPass()
+	{
+		Rpc(SW_ShowPassOwner);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void SW_ShowPassOwner()
+	{
+		Rpc(SW_ShowPassServer, SW_Pass.GetOwnPass());
+	}
+
+	//! The spawn logic takes only one answer, and only while it waits for it.
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void SW_ShowPassServer(string pass)
+	{
+		SW_RoleSpawnLogic logic = SW_RoleSpawnLogic.GetInstance();
+		if (logic)
+			logic.OnPassShown(GetPlayerId(), pass);
+	}
+}

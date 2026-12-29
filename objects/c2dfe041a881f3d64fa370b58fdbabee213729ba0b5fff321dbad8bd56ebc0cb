@@ -1,0 +1,7 @@
+// Own magazine well: only E-11 energy cells fit the blaster.
+class SW_MagazineWellE11Class {}
+SW_MagazineWellE11Class SW_MagazineWellE11Source;
+
+class SW_MagazineWellE11 : BaseMagazineWell
+{
+}

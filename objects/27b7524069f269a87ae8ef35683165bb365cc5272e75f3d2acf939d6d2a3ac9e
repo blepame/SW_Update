@@ -1,0 +1,77 @@
+//! Designer code: does a shot from the front reach the blade in time, and where does it go then.
+class SW_BladeGuard
+{
+	float extension;
+	float guard;
+	float hold;
+	float gap = 1;
+	float beat;
+	int pose = -1;
+	int contacts;
+	int strokes;
+	vector point;
+	vector bounce;
+
+	void Advance(float dt, bool powered)
+	{
+		if (powered) extension = Math.Min(1.0, extension + dt / 0.28);
+		else extension = Math.Max(0.0, extension - dt / 0.22);
+		gap += dt;
+		hold -= dt;
+		beat -= dt;
+		if (!powered) { hold = 0; beat = 0; }
+		if (hold > 0) guard = Math.Min(1.0, guard + dt / 0.08);
+		else guard = Math.Max(0.0, guard - dt / 0.32);
+		if (guard == 0 && hold <= 0) pose = -1;
+	}
+	float Blend(float t)
+	{
+		return t*t*(3-2*t);
+	}
+	float Check(vector start, vector velocity, vector chest, vector bodyVelocity, vector forward, float dt, bool enabled)
+	{
+		if (!enabled || extension < 0.99 || dt <= 0) return -1;
+		forward[1] = 0;
+		if (forward.LengthSq() < 0.0001) return -1;
+		forward = forward.Normalized();
+		vector v = velocity - bodyVelocity;
+		vector incoming = -1.0 * v;
+		incoming[1] = 0;
+		if (incoming.LengthSq() < 0.0001 || vector.Dot(incoming.Normalized(),forward) < 0.499999) return -1;
+		vector p = start - chest;
+		float a = vector.Dot(v,v);
+		float b = vector.Dot(p,v);
+		float c = p.LengthSq() - 1.0;
+		if (b >= 0 || c < 0) return -1;
+		float disc = b*b-a*c;
+		if (disc <= 0) return -1;
+		float t = c / (-b + Math.Sqrt(disc));
+		if (t > dt) return -1;
+		vector hit = p + v*t;
+		if (vector.Dot(hit,forward) <= 0) return -1;
+		vector closest = p - v*(b/a);
+		vector right = Vector(forward[2],0,-forward[0]);
+		float side = vector.Dot(closest,right);
+		if (Math.AbsFloat(side) > 0.62 || closest[1] > 0.58 || closest[1] < -0.87) return -1;
+		point = start + velocity*t;
+		vector normal = hit.Normalized();
+		bounce = v - normal*(2.0*vector.Dot(v,normal)) + bodyVelocity;
+		return t;
+	}
+	void Contact(vector offset, vector right)
+	{
+		contacts++;
+		if (beat <= 0 || hold <= 0)
+		{
+			float side = vector.Dot(offset,right);
+			int row = Math.ClampInt(Math.Floor((0.60-offset[1])/0.30),0,4);
+			int pick = row*2;
+			if (side > 0 || (Math.AbsFloat(side)<0.07 && pose == pick)) pick++;
+			pose = pick;
+			strokes++;
+			beat = Math.Clamp(gap*1.35,0.115,0.265);
+		}
+		gap = 0;
+		hold = 0.26;
+	}
+}

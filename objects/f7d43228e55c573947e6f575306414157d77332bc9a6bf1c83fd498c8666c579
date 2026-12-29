@@ -1,0 +1,124 @@
+//! Designer code: moves the upper body of the owner. Needed only where the character is drawn.
+class SW_BladePose
+{
+	static const int IDLE_FRAME = 42;
+	protected static const int FRAMES = 270;
+
+	//! The same data for every blade, read once.
+	protected static ref array<string> s_aNames;
+	protected static ref array<vector> s_aRows;
+
+	protected ref array<TNodeId> m_aBones = {};
+
+	bool Init(IEntity owner)
+	{
+		Animation rig = owner.GetAnimation();
+		if (!rig)
+			return false;
+
+		if (!s_aRows)
+			SW_BladeSamples.Read(s_aNames, s_aRows);
+
+		foreach (string name : s_aNames)
+		{
+			TNodeId bone = rig.GetBoneIndex(name);
+			vector matrix[4];
+			if (!rig.GetBoneLocalMatrix(bone, matrix))
+				return false;
+
+			m_aBones.Insert(bone);
+		}
+
+		return true;
+	}
+
+	void Clear(IEntity owner)
+	{
+		if (!owner || !owner.GetAnimation())
+			return;
+
+		vector identity[4];
+		Math3D.MatrixIdentity4(identity);
+		foreach (TNodeId bone : m_aBones)
+			owner.GetAnimation().SetBoneMatrix(owner, bone, identity);
+	}
+
+	protected void Read(int row, out float q[4])
+	{
+		vector v = s_aRows[row];
+		q[0] = v[0];
+		q[1] = v[1];
+		q[2] = v[2];
+		q[3] = Math.Sqrt(Math.Max(0, 1 - v.LengthSq()));
+	}
+
+	//! Turns q to the same side as target, otherwise the bone would go the long way round.
+	protected void Align(float target[4], inout float q[4])
+	{
+		if (Math3D.QuatDot(target, q) >= 0)
+			return;
+
+		for (int i = 0; i < 4; i++)
+			q[i] = -q[i];
+	}
+
+	//! \param[in] weight how much of the body follows, the right hand always holds the hilt
+	//! \param[in] blend 0 is the idle pose, 1 is the given frame
+	void Apply(IEntity owner, float frame, float weight, float blend)
+	{
+		Animation rig = owner.GetAnimation();
+		if (!rig)
+			return;
+
+		int index = Math.ClampInt(Math.Floor(frame), 0, FRAMES - 2);
+		float phase = Math.Clamp(frame - index, 0, 1);
+		foreach (int i, TNodeId bone : m_aBones)
+		{
+			bool fingers = s_aNames[i].StartsWith("RightHand") && s_aNames[i] != "RightHand";
+			if (weight == 0 && !fingers)
+				continue;
+
+			vector base[4], rotation[3], current[3];
+			if (!rig.GetBoneLocalMatrix(bone, base))
+				continue;
+
+			float a[4], b[4], target[4], result[4], now[4];
+			Read(i * FRAMES + index, a);
+			Read(i * FRAMES + index + 1, b);
+			Align(a, b);
+			Math3D.QuatLerp(target, a, b, phase);
+			Math3D.QuatNormalize(target);
+			if (blend < 1)
+			{
+				float idle[4], mix[4];
+				Read(i * FRAMES + IDLE_FRAME, idle);
+				Align(target, idle);
+				Math3D.QuatLerp(mix, idle, target, blend);
+				Math3D.QuatNormalize(mix);
+				Math3D.QuatCopy(mix, target);
+			}
+
+			current[0] = base[0];
+			current[1] = base[1];
+			current[2] = base[2];
+			Math3D.MatrixToQuat(current, now);
+			Align(now, target);
+
+			float influence = weight;
+			if (fingers)
+				influence = 1;
+
+			Math3D.QuatLerp(result, now, target, influence);
+			Math3D.QuatNormalize(result);
+			Math3D.QuatToMatrix(result, rotation);
+
+			vector add[3], matrix[4];
+			Math3D.MatrixInvMultiply3(current, rotation, add);
+			matrix[0] = add[0];
+			matrix[1] = add[1];
+			matrix[2] = add[2];
+			matrix[3] = vector.Zero;
+			rig.SetBoneMatrix(owner, bone, matrix);
+		}
+	}
+}

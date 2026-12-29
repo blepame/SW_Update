@@ -1,0 +1,530 @@
+enum SW_EBladeState
+{
+	NONE,	//!< not in the hand
+	HILT,	//!< the hilt is in the hand
+	ON		//!< the blade is lit
+}
+
+//! A flying line or spark, only a picture.
+class SW_BladeStreak
+{
+	IEntity m_Model;
+	vector m_vPosition;
+	vector m_vVelocity;
+	float m_fTime;
+	bool m_bIncoming;
+}
+
+//! One drawn blade. The state lives on the character (SCR_ChimeraCharacter) and is set only by the
+//! server. The server decides which shots are stopped, everyone else only shows it.
+class SW_Blade
+{
+	protected static const ResourceName HILT = "{A57ABC00FF000001}Assets/Arc/ArcHilt.xob";
+	protected static const ResourceName BEAM = "{A57ABC00FF000002}Assets/Arc/ArcBlade.xob";
+	protected static const ResourceName RAY = "{A57ABC00FF000003}Assets/Arc/ArcShot.xob";
+	protected static const ResourceName STAR = "{A57ABC00FF000004}Assets/Arc/ArcStar.xob";
+	//! What a stopped bullet turns into: a real round, so it can hurt.
+	protected static const ResourceName RETURN_ROUND = "{02FAFC5462957DA7}Prefabs/Weapons/SW_Ammo_E11.et";
+	protected static const float RETURN_SPEED = 0.6;
+	protected static const int MAX_STREAKS = 50;
+	protected static const int DRILL_SHOTS = 51;
+
+	protected static ref array<ref SW_Blade> s_aAll = {};
+
+	protected SCR_ChimeraCharacter m_Owner;
+	protected bool m_bOn;
+	protected bool m_bVisible;
+	protected float m_fClock;
+	protected ref SW_BladeGuard m_Guard = new SW_BladeGuard();
+
+	// Where the owner looks and moves, updated every frame.
+	protected vector m_vCenter;
+	protected vector m_vForward;
+	protected vector m_vSide;
+	protected vector m_vVelocity;
+	protected vector m_vOldOrigin;
+
+	// Server: one bullet can report several damages in the same frame.
+	protected float m_fLastContact = -10;
+	protected float m_fPending = -1;
+	protected vector m_vLastDirection;
+	protected IEntity m_LastSource;
+	protected ref array<vector> m_aReturnPositions = {};
+	protected ref array<vector> m_aReturnDirections = {};
+
+	// Picture and sound.
+	protected ref SW_BladePose m_Pose;
+	protected ref SW_BladeSound m_Sound;
+	protected ref array<ref SW_BladeStreak> m_aStreaks = {};
+	protected IEntity m_Hilt;
+	protected IEntity m_Beam;
+	protected LightEntity m_Light;
+	protected float m_fWeight;
+	protected float m_fFrame;
+	protected float m_fRate = 1;
+	protected float m_fLastStrike = -10;
+	protected float m_fDrill;
+	protected float m_fNextShot;
+	protected int m_iDrillShots;
+	protected vector m_vBase;
+	protected vector m_vAxis;
+	protected vector m_vOldTurn;
+
+	//------------------------------------------------------------------------------------------------
+	static SW_Blade Find(IEntity owner)
+	{
+		foreach (SW_Blade blade : s_aAll)
+		{
+			if (owner && blade.m_Owner == owner)
+				return blade;
+		}
+
+		return null;
+	}
+
+	static int Count()
+	{
+		return s_aAll.Count();
+	}
+
+	//! Makes the blade of this character look like its state.
+	static void Refresh(notnull SCR_ChimeraCharacter owner, SW_EBladeState state)
+	{
+		SW_Blade blade = Find(owner);
+		if (state == SW_EBladeState.NONE)
+		{
+			if (blade)
+			{
+				blade.Close();
+				s_aAll.RemoveItem(blade);
+			}
+
+			return;
+		}
+
+		if (!blade)
+		{
+			blade = new SW_Blade();
+			if (!blade.Start(owner))
+			{
+				blade.Close();
+				return;
+			}
+
+			s_aAll.Insert(blade);
+		}
+
+		blade.Power(state == SW_EBladeState.ON);
+	}
+
+	static void UpdateAll(float dt)
+	{
+		dt = Math.Clamp(dt, 0.00001, 0.12);
+		for (int i = s_aAll.Count() - 1; i >= 0; i--)
+		{
+			SW_Blade blade = s_aAll[i];
+			if (!blade.m_Owner)
+			{
+				blade.Close();
+				s_aAll.RemoveOrdered(i);
+				continue;
+			}
+
+			// Removes the blade from the list as well.
+			if (Replication.IsServer() && !SW_BladeRules.MayKeep(blade.m_Owner))
+			{
+				blade.m_Owner.SW_SetBlade(SW_EBladeState.NONE);
+				continue;
+			}
+
+			blade.Update(dt);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool Start(SCR_ChimeraCharacter owner)
+	{
+		m_Owner = owner;
+		m_vOldOrigin = owner.GetOrigin();
+		m_bVisible = RplSession.Mode() != RplMode.Dedicated;
+		if (!m_bVisible)
+			return true;
+
+		m_Pose = new SW_BladePose();
+		m_Sound = new SW_BladeSound();
+		m_Hilt = SpawnModel(HILT);
+		return m_Hilt && m_Pose.Init(owner);
+	}
+
+	protected void Close()
+	{
+		if (m_Pose)
+			m_Pose.Clear(m_Owner);
+
+		if (m_Sound)
+			m_Sound.Stop();
+
+		delete m_Hilt;
+		delete m_Beam;
+		delete m_Light;
+		foreach (SW_BladeStreak streak : m_aStreaks)
+			delete streak.m_Model;
+
+		m_aStreaks.Clear();
+		m_Owner = null;
+		m_bOn = false;
+	}
+
+	protected void Power(bool on)
+	{
+		if (on == m_bOn)
+			return;
+
+		m_bOn = on;
+		if (!on)
+			m_fDrill = 0;
+
+		if (!m_bVisible)
+			return;
+
+		vector place[4];
+		m_Owner.GetWorldTransform(place);
+		m_Sound.Power(on, place);
+		if (!on || m_Beam)
+			return;
+
+		m_Beam = SpawnModel(BEAM);
+		m_Light = LightEntity.CreateLight(LightType.POINT, LightFlags.DIFFUSE_ONLY, 1.45, Color.FromRGBA(255, 14, 4, 255), 7, m_Owner.GetOrigin());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Update(float dt)
+	{
+		m_fClock += dt;
+		vector body[4], chest[4];
+		m_Owner.GetWorldTransform(body);
+		m_vForward = body[2];
+		m_vForward[1] = 0;
+		m_vForward.Normalize();
+		m_vSide = Vector(m_vForward[2], 0, -m_vForward[0]);
+		m_vVelocity = (body[3] - m_vOldOrigin) / dt;
+		m_vOldOrigin = body[3];
+		if (m_vVelocity.LengthSq() > 144)
+			m_vVelocity = vector.Zero;
+
+		Animation rig = m_Owner.GetAnimation();
+		if (!rig)
+			return;
+
+		rig.GetBoneMatrix(rig.GetBoneIndex("Spine4"), chest);
+		m_vCenter = chest[3].Multiply4(body);
+		m_Guard.Advance(dt, m_bOn);
+		if (Replication.IsServer())
+			SendShotsBack();
+
+		if (!m_bVisible)
+			return;
+
+		UpdateModel(rig, body, dt);
+		UpdateDrill(dt);
+		UpdateStreaks(dt);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server only. \return true if the blade stopped this damage
+	bool Protect(notnull BaseDamageContext damage)
+	{
+		if (!m_Owner || !m_bOn || damage.damageValue <= 0)
+			return false;
+
+		bool kinetic = damage.damageType == EDamageType.KINETIC;
+		if (!kinetic && damage.damageType != EDamageType.INCENDIARY)
+			return false;
+
+		vector direction = -damage.hitDirection;
+		if (damage.impactVelocity.LengthSq() > 1)
+			direction = damage.impactVelocity;
+
+		if (direction.LengthSq() < 0.0001)
+			return false;
+
+		direction.Normalize();
+		bool sameShot = m_fClock == m_fLastContact && vector.Dot(m_vLastDirection, direction) > 0.985
+			&& (!m_LastSource || !damage.damageSource || damage.damageSource == m_LastSource);
+		// Fire is stopped only together with the bullet that brought it.
+		if (!kinetic && (!sameShot || damage.impactVelocity.LengthSq() < 1))
+			return false;
+
+		vector point = damage.hitPosition;
+		if (point == vector.Zero)
+			point = m_vCenter;
+
+		if (m_Guard.Check(point - direction * 2, direction * 100, m_vCenter, vector.Zero, m_vForward, 0.025, true) < 0)
+			return false;
+
+		if (sameShot)
+		{
+			if (kinetic)
+				PlanReturn(damage);
+
+			return true;
+		}
+
+		m_fLastContact = m_fClock;
+		m_LastSource = damage.damageSource;
+		m_vLastDirection = direction;
+		m_fPending = m_fClock;
+		PlanReturn(damage);
+		m_Owner.SW_SendBladeHit(m_Guard.point, m_Guard.bounce.Normalized());
+		return true;
+	}
+
+	//! Only fast bullets come back, one per shot.
+	protected void PlanReturn(BaseDamageContext damage)
+	{
+		if (m_fPending != m_fClock || damage.impactVelocity.LengthSq() < 10000 || damage.hitPosition == vector.Zero)
+			return;
+
+		m_fPending = -1;
+		vector outgoing = m_Guard.bounce.Normalized();
+		if (vector.Dot(outgoing, m_vForward) < 0.16)
+			return;
+
+		m_aReturnPositions.Insert(damage.hitPosition + outgoing * 0.12);
+		m_aReturnDirections.Insert(outgoing);
+	}
+
+	//! Not from inside the damage event: a new round there would start another one.
+	protected void SendShotsBack()
+	{
+		if (m_aReturnPositions.IsEmpty())
+			return;
+
+		Resource round = Resource.Load(RETURN_ROUND);
+		if (round && round.IsValid())
+		{
+			foreach (int i, vector position : m_aReturnPositions)
+			{
+				EntitySpawnParams params = new EntitySpawnParams();
+				params.TransformMode = ETransformMode.WORLD;
+				params.Transform[3] = position;
+				IEntity shot = GetGame().SpawnEntityPrefab(round, m_Owner.GetWorld(), params);
+				if (!shot)
+					continue;
+
+				ProjectileMoveComponent move = ProjectileMoveComponent.Cast(shot.FindComponent(ProjectileMoveComponent));
+				if (!move)
+				{
+					delete shot;
+					continue;
+				}
+
+				move.Launch(m_aReturnDirections[i], vector.Zero, RETURN_SPEED, shot, m_Owner, null, null, null);
+				move.SetInstigator(Instigator.CreateInstigator(m_Owner));
+			}
+		}
+
+		m_aReturnPositions.Clear();
+		m_aReturnDirections.Clear();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Picture of a stopped shot.
+	void ShowHit(vector point, vector bounce)
+	{
+		if (!m_bVisible || !m_bOn)
+			return;
+
+		float gap = m_fClock - m_fLastStrike;
+		if (gap > 0.005)
+			m_fRate = Math.Clamp(0.105 / gap, 0.82, 1.25);
+
+		m_fLastStrike = m_fClock;
+		m_Guard.Contact(point - m_vCenter, m_vSide);
+
+		vector place[4];
+		Math3D.MatrixIdentity4(place);
+		place[3] = point;
+		m_Sound.Hit(place);
+
+		vector contact = m_vBase + m_vAxis * Math.Clamp(vector.Dot(point - m_vBase, m_vAxis), 0.02, 0.92);
+		AddStreak(RAY, contact, bounce * 49, 0.29);
+		for (int i = 0; i < 5; i++)
+		{
+			vector spark = Vector(Math.RandomFloat(-3, 3), Math.RandomFloat(-1, 4), Math.RandomFloat(-3, 3));
+			AddStreak(STAR, contact, spark, 0.10);
+		}
+	}
+
+	//! Training shots, nothing real is fired.
+	void StartDrill()
+	{
+		if (!m_bVisible || !m_bOn)
+			return;
+
+		m_fDrill = 5.55;
+		m_fNextShot = 0.36;
+		m_iDrillShots = 0;
+	}
+
+	protected void UpdateDrill(float dt)
+	{
+		if (m_fDrill <= 0)
+			return;
+
+		m_fDrill -= dt;
+		m_fNextShot -= dt;
+		while (m_fNextShot <= 0 && m_iDrillShots < DRILL_SHOTS)
+		{
+			vector start = m_vCenter + m_vForward * 7 + m_vSide * (1.2 * Math.Sin(m_iDrillShots * 1.46));
+			float height = 0;
+			if (m_iDrillShots % 6 == 0)
+				height = 0.31;
+			else if (m_iDrillShots % 5 == 0)
+				height = -0.46;
+
+			vector goal = m_vCenter + m_vVelocity * 0.09 + m_vSide * (0.13 * Math.Sin(m_iDrillShots * 2.45)) + Vector(0, height, 0);
+			AddStreak(RAY, start, (goal - start).Normalized() * 72, 0.22, true);
+			m_iDrillShots++;
+			m_fNextShot += 0.10;
+		}
+	}
+
+	protected void AddStreak(ResourceName model, vector position, vector velocity, float time, bool incoming = false)
+	{
+		if (m_aStreaks.Count() >= MAX_STREAKS)
+			return;
+
+		SW_BladeStreak streak = new SW_BladeStreak();
+		streak.m_Model = SpawnModel(model);
+		streak.m_vPosition = position;
+		streak.m_vVelocity = velocity;
+		streak.m_fTime = time;
+		streak.m_bIncoming = incoming;
+		Aim(streak.m_Model, position, velocity);
+		m_aStreaks.Insert(streak);
+	}
+
+	protected void UpdateStreaks(float dt)
+	{
+		for (int i = m_aStreaks.Count() - 1; i >= 0; i--)
+		{
+			SW_BladeStreak streak = m_aStreaks[i];
+			if (streak.m_bIncoming && m_Guard.Check(streak.m_vPosition, streak.m_vVelocity, m_vCenter, m_vVelocity, m_vForward, dt, m_bOn) >= 0)
+			{
+				ShowHit(m_Guard.point, m_Guard.bounce.Normalized());
+				streak.m_fTime = 0;
+			}
+
+			streak.m_fTime -= dt;
+			if (streak.m_fTime <= 0)
+			{
+				delete streak.m_Model;
+				m_aStreaks.RemoveOrdered(i);
+				continue;
+			}
+
+			streak.m_vPosition += streak.m_vVelocity * dt;
+			Aim(streak.m_Model, streak.m_vPosition, streak.m_vVelocity);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateModel(Animation rig, vector body[4], float dt)
+	{
+		float oldWeight = m_fWeight;
+		m_fWeight = m_Guard.Blend(m_Guard.extension);
+		if (oldWeight > 0 && m_fWeight == 0)
+			m_Pose.Clear(m_Owner);
+
+		float frame = SW_BladePose.IDLE_FRAME;
+		if (m_fWeight > 0)
+		{
+			if (m_Guard.hold > 0 && m_fFrame < 43)
+				m_fFrame = 43;
+
+			if (m_Guard.guard > 0)
+			{
+				m_fFrame += dt * (26 + 5 * m_Guard.guard) * m_fRate;
+				if (m_fFrame > 220)
+					m_fFrame -= 38;
+
+				frame = m_fFrame;
+			}
+			else
+			{
+				m_fFrame = 0;
+			}
+		}
+
+		m_Pose.Apply(m_Owner, frame, m_fWeight, m_Guard.Blend(m_Guard.guard));
+
+		vector hand[4], grip[4], local[4], place[4];
+		rig.GetBoneMatrix(rig.GetBoneIndex("RightHand"), hand);
+		SW_BladeSamples.Grip(grip);
+		Math3D.MatrixMultiply4(hand, grip, local);
+		Math3D.MatrixMultiply4(body, local, place);
+		m_Hilt.SetTransform(place);
+		m_Hilt.Update();
+
+		vector oldAxis = m_vAxis;
+		m_vAxis = place[1].Normalized();
+		m_vBase = place[3] + m_vAxis * 0.133;
+		if (m_fWeight > 0)
+		{
+			Aim(m_Beam, m_vBase, m_vAxis, Math.Max(0.001, m_fWeight));
+			if (m_Light)
+			{
+				m_Light.SetOrigin(m_vBase + m_vAxis * (0.32 * m_fWeight));
+				m_Light.SetColor(Color.FromRGBA(255, 15, 4, 255), 6.6 + 0.18 * Math.Sin(m_fClock * 72) + Math.Log2(Math.Max(m_fWeight, 0.01)));
+			}
+		}
+		else if (!m_bOn && m_Beam)
+		{
+			delete m_Beam;
+			delete m_Light;
+		}
+
+		vector turn = m_vAxis - oldAxis;
+		m_Sound.Update(dt, turn.Length() / dt, vector.Dot(turn, m_vOldTurn) < 0, place);
+		m_vOldTurn = turn;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected IEntity SpawnModel(ResourceName name)
+	{
+		Resource model = Resource.Load(name);
+		if (!model || !model.IsValid())
+			return null;
+
+		IEntity entity = GetGame().SpawnEntity(GenericEntity, m_Owner.GetWorld());
+		if (!entity)
+			return null;
+
+		entity.SetObject(model.GetResource().ToVObject(), "");
+		entity.SetFlags(EntityFlags.VISIBLE);
+		return entity;
+	}
+
+	//! Puts the model at start with its Y axis along the direction.
+	protected void Aim(IEntity entity, vector start, vector direction, float scale = 1)
+	{
+		if (!entity)
+			return;
+
+		vector basis[4];
+		basis[1] = direction.Normalized();
+		vector helper = "0 1 0";
+		if (Math.AbsFloat(basis[1][1]) > 0.96)
+			helper = "1 0 0";
+
+		basis[0] = (basis[1] * helper).Normalized();
+		basis[2] = basis[0] * basis[1];
+		basis[0] = basis[0] * scale;
+		basis[1] = basis[1] * scale;
+		basis[2] = basis[2] * scale;
+		basis[3] = start;
+		entity.SetTransform(basis);
+		entity.Update();
+	}
+}

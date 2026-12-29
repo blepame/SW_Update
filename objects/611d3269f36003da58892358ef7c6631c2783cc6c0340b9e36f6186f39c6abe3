@@ -1,0 +1,44 @@
+ActionManager {
+ Contexts {
+  ActionContext CharacterGeneralContext {
+   Actions {
+    Action SW_BladeDraw {
+     InputSource InputSourceSum "{5A11C0DE000B1A00}" {
+      Sources {
+       InputSourceValue "{5A11C0DE000B1A01}" {
+        FilterPreset "select"
+        Input "keyboard:KC_U"
+        Filter InputFilterDown "{5A11C0DE000B1A02}" {
+        }
+       }
+      }
+     }
+    }
+    Action SW_BladePower {
+     InputSource InputSourceSum "{5A11C0DE000B1A10}" {
+      Sources {
+       InputSourceValue "{5A11C0DE000B1A11}" {
+        FilterPreset "select"
+        Input "keyboard:KC_I"
+        Filter InputFilterDown "{5A11C0DE000B1A12}" {
+        }
+       }
+      }
+     }
+    }
+    Action SW_BladeDrill {
+     InputSource InputSourceSum "{5A11C0DE000B1A20}" {
+      Sources {
+       InputSourceValue "{5A11C0DE000B1A21}" {
+        FilterPreset "select"
+        Input "keyboard:KC_F6"
+        Filter InputFilterDown "{5A11C0DE000B1A22}" {
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

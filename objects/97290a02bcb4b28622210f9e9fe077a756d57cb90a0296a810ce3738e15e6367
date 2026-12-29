@@ -1,0 +1,569 @@
+AudioClass {
+ sounds {
+  SoundClass {
+   id 20001
+   name "SOUND_BLADE_ON"
+   version 5
+   tl 542 0
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20002
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    48 0
+   }
+   priority 50
+   outState 1035
+   outStatePort 7175
+   bypassVolumeTest 1
+  }
+  SoundClass {
+   id 20101
+   name "SOUND_BLADE_OFF"
+   version 5
+   tl 542 300
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20102
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    48 0
+   }
+   priority 50
+   outState 1035
+   outStatePort 7175
+   bypassVolumeTest 1
+  }
+  SoundClass {
+   id 20201
+   name "SOUND_BLADE_HUM"
+   version 5
+   tl 542 600
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20202
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    48 0
+   }
+   priority 60
+   outState 1035
+   outStatePort 7175
+   bypassVolumeTest 1
+  }
+  SoundClass {
+   id 20301
+   name "SOUND_BLADE_SWING"
+   version 5
+   tl 542 900
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20302
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    48 0
+   }
+   priority 45
+   outState 1035
+   outStatePort 7175
+   bypassVolumeTest 1
+  }
+  SoundClass {
+   id 20401
+   name "SOUND_BLADE_HIT"
+   version 5
+   tl 542 1200
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20402
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    48 0
+   }
+   priority 55
+   outState 1035
+   outStatePort 7175
+   bypassVolumeTest 1
+  }
+ }
+ mixers {
+  MixerClass {
+   id 1035
+   name "OutputState 1"
+   version 4
+   tl 781 -105
+   res "{B764D803219C775E}Sounds/FinalMix.afm"
+   ins {
+    ConnectionsClass connections {
+     id 7175
+     links {
+      ConnectionClass connection {
+       id 20001
+       port 65
+      }
+      ConnectionClass connection {
+       id 20101
+       port 65
+      }
+      ConnectionClass connection {
+       id 20201
+       port 65
+      }
+      ConnectionClass connection {
+       id 20301
+       port 65
+      }
+      ConnectionClass connection {
+       id 20401
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    8 0
+   }
+   path "{B764D803219C775E}Sounds/FinalMix.afm"
+   inputs {
+    "WPN_Handling" "WPN_Shots" "WPN_Explosions" "WNP_BulletHits" "CHAR" "ENV_AMB_2D" "VEH_Animations" "Impacts" "Dialogue" "Music" "ENV_Doors" "VEH_Engine" "VEH_Tires" "VON" "SFX" "SFX_Reverb" "VON_Reverb" "Dialogue_Reverb" "Impacts_EXT" "ENV_AMB_3D" "WPN_SonicCracks" "CHAR_Gear" "PA" "SFX_Reverb_Exterior" "UI" "ENV_AMB_3D_Reverb_Exterior" "SFX_Direct" "SFX_Reverb_Small" "SFX_Reverb_Medium" "SFX_Reverb_Large"
+   }
+  }
+ }
+ shaders {
+  ShaderClass {
+   id 20002
+   name "Shader SOUND_BLADE_ON"
+   version 5
+   tl 233 0
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 20005
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 20004
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20003
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+  ShaderClass {
+   id 20102
+   name "Shader SOUND_BLADE_OFF"
+   version 5
+   tl 233 300
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 20105
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 20104
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20103
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+  ShaderClass {
+   id 20202
+   name "Shader SOUND_BLADE_HUM"
+   version 5
+   tl 233 600
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 20205
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 20204
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20203
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+  ShaderClass {
+   id 20302
+   name "Shader SOUND_BLADE_SWING"
+   version 5
+   tl 233 900
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 20305
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 20304
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20303
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+  ShaderClass {
+   id 20402
+   name "Shader SOUND_BLADE_HIT"
+   version 5
+   tl 233 1200
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 20405
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 20404
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20403
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+ }
+ amplitudes {
+  AmplitudeClass {
+   id 20004
+   name "Amplitude SOUND_BLADE_ON"
+   version 5
+   tl 228 -80
+   curve "1/r"
+   innerRange 2
+   outerRange 60
+   slopeFactor 2
+  }
+  AmplitudeClass {
+   id 20104
+   name "Amplitude SOUND_BLADE_OFF"
+   version 5
+   tl 228 220
+   curve "1/r"
+   innerRange 2
+   outerRange 60
+   slopeFactor 2
+  }
+  AmplitudeClass {
+   id 20204
+   name "Amplitude SOUND_BLADE_HUM"
+   version 5
+   tl 228 520
+   curve "1/r"
+   innerRange 1
+   outerRange 25
+   slopeFactor 2
+  }
+  AmplitudeClass {
+   id 20304
+   name "Amplitude SOUND_BLADE_SWING"
+   version 5
+   tl 228 820
+   curve "1/r"
+   innerRange 1.5
+   outerRange 40
+   slopeFactor 2
+  }
+  AmplitudeClass {
+   id 20404
+   name "Amplitude SOUND_BLADE_HIT"
+   version 5
+   tl 228 1120
+   curve "1/r"
+   innerRange 3
+   outerRange 120
+   slopeFactor 2
+  }
+ }
+ banks_local {
+  BankLocalClass {
+   id 20003
+   name "SOUND_BLADE_ON"
+   version 7
+   tl 0 0
+   Volume 0
+   "Volume variance" 0
+   "Pitch variance" 0
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B00}Sounds/SW_Blade/SW_Blade_On_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B01}Sounds/SW_Blade/SW_Blade_On_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B02}Sounds/SW_Blade/SW_Blade_On_03.wav"
+     Index 2
+    }
+   }
+  }
+  BankLocalClass {
+   id 20103
+   name "SOUND_BLADE_OFF"
+   version 7
+   tl 0 300
+   Volume 0
+   "Volume variance" 0
+   "Pitch variance" 0
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B04}Sounds/SW_Blade/SW_Blade_Off.wav"
+    }
+   }
+  }
+  BankLocalClass {
+   id 20203
+   name "SOUND_BLADE_HUM"
+   version 7
+   tl 0 600
+   Volume -6
+   "Volume variance" 0
+   "Pitch variance" 0
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B03}Sounds/SW_Blade/SW_Blade_Hum.wav"
+    }
+   }
+  }
+  BankLocalClass {
+   id 20303
+   name "SOUND_BLADE_SWING"
+   version 7
+   tl 0 900
+   Volume -2
+   "Volume variance" 1
+   "Pitch variance" 1
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B05}Sounds/SW_Blade/SW_Blade_Swing_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B06}Sounds/SW_Blade/SW_Blade_Swing_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B07}Sounds/SW_Blade/SW_Blade_Swing_03.wav"
+     Index 2
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B08}Sounds/SW_Blade/SW_Blade_Swing_04.wav"
+     Index 3
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B09}Sounds/SW_Blade/SW_Blade_Swing_05.wav"
+     Index 4
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B0A}Sounds/SW_Blade/SW_Blade_Swing_06.wav"
+     Index 5
+    }
+   }
+  }
+  BankLocalClass {
+   id 20403
+   name "SOUND_BLADE_HIT"
+   version 7
+   tl 0 1200
+   Volume 0
+   "Volume variance" 1
+   "Pitch variance" 1
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B0B}Sounds/SW_Blade/SW_Blade_Hit_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B0C}Sounds/SW_Blade/SW_Blade_Hit_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B0D}Sounds/SW_Blade/SW_Blade_Hit_03.wav"
+     Index 2
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B0E}Sounds/SW_Blade/SW_Blade_Hit_04.wav"
+     Index 3
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B0F}Sounds/SW_Blade/SW_Blade_Hit_05.wav"
+     Index 4
+    }
+    AudioBankSampleClass Sample {
+     Filename "{5A11C0DE000B1B10}Sounds/SW_Blade/SW_Blade_Hit_06.wav"
+     Index 5
+    }
+   }
+  }
+ }
+ spatialities {
+  SpatialityClass {
+   id 20005
+   name "Spatiality SOUND_BLADE_ON"
+   version 5
+   tl 228 -160
+   spatialFactor 1
+  }
+  SpatialityClass {
+   id 20105
+   name "Spatiality SOUND_BLADE_OFF"
+   version 5
+   tl 228 140
+   spatialFactor 1
+  }
+  SpatialityClass {
+   id 20205
+   name "Spatiality SOUND_BLADE_HUM"
+   version 5
+   tl 228 440
+   spatialFactor 1
+  }
+  SpatialityClass {
+   id 20305
+   name "Spatiality SOUND_BLADE_SWING"
+   version 5
+   tl 228 740
+   spatialFactor 1
+  }
+  SpatialityClass {
+   id 20405
+   name "Spatiality SOUND_BLADE_HIT"
+   version 5
+   tl 228 1040
+   spatialFactor 1
+  }
+ }
+ version 1
+}

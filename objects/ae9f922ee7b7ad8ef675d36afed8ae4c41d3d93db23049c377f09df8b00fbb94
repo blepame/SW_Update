@@ -4,11 +4,7 @@ class SW_BladeGuard
 	float extension;
 	float guard;
 	float hold;
-	float gap = 1;
-	float beat;
-	int pose = -1;
 	int contacts;
-	int strokes;
 	vector point;
 	vector bounce;
 
@@ -16,13 +12,10 @@ class SW_BladeGuard
 	{
 		if (powered) extension = Math.Min(1.0, extension + dt / 0.28);
 		else extension = Math.Max(0.0, extension - dt / 0.22);
-		gap += dt;
 		hold -= dt;
-		beat -= dt;
-		if (!powered) { hold = 0; beat = 0; }
-		if (hold > 0) guard = Math.Min(1.0, guard + dt / 0.08);
-		else guard = Math.Max(0.0, guard - dt / 0.32);
-		if (guard == 0 && hold <= 0) pose = -1;
+		if (!powered) hold = 0;
+		if (hold > 0) guard = Math.Min(1.0, guard + dt / 0.061);
+		else guard = Math.Max(0.0, guard - dt / 0.242);
 	}
 	float Blend(float t)
 	{
@@ -58,20 +51,10 @@ class SW_BladeGuard
 		bounce = v - normal*(2.0*vector.Dot(v,normal)) + bodyVelocity;
 		return t;
 	}
-	void Contact(vector offset, vector right)
+	//! \param[in] time how long the guard is held
+	void Contact(float time)
 	{
 		contacts++;
-		if (beat <= 0 || hold <= 0)
-		{
-			float side = vector.Dot(offset,right);
-			int row = Math.ClampInt(Math.Floor((0.60-offset[1])/0.30),0,4);
-			int pick = row*2;
-			if (side > 0 || (Math.AbsFloat(side)<0.07 && pose == pick)) pick++;
-			pose = pick;
-			strokes++;
-			beat = Math.Clamp(gap*1.35,0.115,0.265);
-		}
-		gap = 0;
-		hold = 0.26;
+		hold = Math.Max(hold, time);
 	}
 }

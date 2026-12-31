@@ -1,0 +1,4 @@
+MatPBRBasic : "{5CDDE2709BA9A5EE}Assets/_BaseMaterials/Characters_MatPBRBasic.emat" {
+ BCRMap "{044A64DF81F583A9}Assets/Characters/TKPilot/Data/F66_Pilot_Gloves_BCR.edds"
+ NMOMap "{62BAE27D55EB1D79}Assets/Characters/TKPilot/Data/F66_Pilot_Gloves_NMO.edds"
+}

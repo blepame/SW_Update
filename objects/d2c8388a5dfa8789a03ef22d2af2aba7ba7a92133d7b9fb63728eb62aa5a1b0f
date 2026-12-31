@@ -1,0 +1,61 @@
+MetaFileClass {
+ Name "{E8A9C8E964484DB8}Assets/Characters/SW_TK/Medic/SW_TK_Medic_Jacket_01.xob"
+ Configurations {
+  FBXResourceClass PC {
+   ExportSkinning 1
+   MaterialAssigns {
+    MaterialAssignClass "{22E2DEE30F675A72}" {
+     SourceMaterial "F66_Medic_Jacket"
+     AssignedMaterial "{779CF560218C9852}Assets/Characters/SW_TK/Data/F66_Medic_Jacket.emat"
+    }
+   }
+   MeshParams {
+    MeshParam SW_TK_Medic_Jacket_01 {
+    }
+   }
+   GeometryParams {
+    GeometryParam UTM_SW_TK_Belly {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{1ED0756213BE41E4}Common/Materials/Game/PersonalProtection/soft_aramid_6.5mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UTM_SW_TK_Chest {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{1ED0756213BE41E4}Common/Materials/Game/PersonalProtection/soft_aramid_6.5mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+   }
+   Common TXOCommonClass "{6B36DABAB1C35C05}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.1.2"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{6B36DABAB1C378D6}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{6B36DABAB1C37846}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{6B36DABAB1C37838}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{6B36DABAB1C379EA}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{6B36DABAB1C37956}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

@@ -1,0 +1,110 @@
+//! Sounds of one blade, heard from where it is. Never used on a dedicated server.
+class SW_BladeSound
+{
+	protected static const ResourceName PROJECT = "{5A11C0DE000001F0}Sounds/SW_Blade/SW_Blade.acp";
+	protected static const float HUM_RETRY = 0.5;
+	protected static const float SWING_PAUSE = 0.115;
+	protected static const int MAX_HITS = 4;
+
+	protected AudioHandle m_Hum = AudioHandle.Invalid;
+	protected AudioHandle m_Switch = AudioHandle.Invalid;
+	protected AudioHandle m_Swing = AudioHandle.Invalid;
+	protected ref array<AudioHandle> m_aHits = {};
+	protected float m_fSwingPause;
+	protected float m_fHumPause;
+	protected bool m_bReady = true;
+	protected bool m_bOn;
+
+	//! IsSoundPlayed is true once a sound is over.
+	protected bool IsPlaying(AudioHandle handle)
+	{
+		return handle != AudioHandle.Invalid && !AudioSystem.IsSoundPlayed(handle);
+	}
+
+	protected void Fade(AudioHandle handle, float seconds)
+	{
+		if (IsPlaying(handle))
+			AudioSystem.TerminateSoundFadeOut(handle, true, seconds);
+	}
+
+	void Stop()
+	{
+		Fade(m_Hum, 0.18);
+		Fade(m_Switch, 0.06);
+		Fade(m_Swing, 0.05);
+		foreach (AudioHandle hit : m_aHits)
+			Fade(hit, 0.04);
+
+		m_aHits.Clear();
+		m_Hum = AudioHandle.Invalid;
+		m_Switch = AudioHandle.Invalid;
+		m_Swing = AudioHandle.Invalid;
+		m_bOn = false;
+	}
+
+	void Power(bool on, vector place[4])
+	{
+		if (on == m_bOn)
+			return;
+
+		Stop();
+		m_bOn = on;
+		if (!on)
+		{
+			m_Switch = AudioSystem.PlayEvent(PROJECT, "SOUND_BLADE_OFF", place);
+			return;
+		}
+
+		m_Switch = AudioSystem.PlayEvent(PROJECT, "SOUND_BLADE_ON", place);
+		m_fHumPause = 0;
+		m_bReady = true;
+	}
+
+	//! \param[in] speed how fast the blade turns, radians per second
+	void Update(float dt, float speed, bool turned, vector place[4])
+	{
+		if (!m_bOn)
+			return;
+
+		m_fSwingPause -= dt;
+		m_fHumPause -= dt;
+		if (IsPlaying(m_Hum))
+		{
+			AudioSystem.SetSoundTransformation(m_Hum, place);
+		}
+		else if (m_fHumPause <= 0)
+		{
+			m_Hum = AudioSystem.PlayEvent(PROJECT, "SOUND_BLADE_HUM", place);
+			m_fHumPause = HUM_RETRY;
+		}
+
+		if (speed < 1.6 || turned)
+			m_bReady = true;
+
+		// One long fast move whistles again.
+		if (speed > 6.8 && m_fSwingPause < -0.095)
+			m_bReady = true;
+
+		if (!m_bReady || speed <= 2.5 || m_fSwingPause > 0)
+			return;
+
+		m_bReady = false;
+		m_fSwingPause = SWING_PAUSE;
+		Fade(m_Swing, 0.055);
+		m_Swing = AudioSystem.PlayEvent(PROJECT, "SOUND_BLADE_SWING", place);
+	}
+
+	void Hit(vector place[4])
+	{
+		if (!m_bOn)
+			return;
+
+		if (m_aHits.Count() >= MAX_HITS)
+		{
+			Fade(m_aHits[0], 0.025);
+			m_aHits.RemoveOrdered(0);
+		}
+
+		m_aHits.Insert(AudioSystem.PlayEvent(PROJECT, "SOUND_BLADE_HIT", place));
+	}
+}

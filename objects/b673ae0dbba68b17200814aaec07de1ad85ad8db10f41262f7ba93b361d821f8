@@ -1,0 +1,4 @@
+MatPBRBasic : "{5CDDE2709BA9A5EE}Assets/_BaseMaterials/Characters_MatPBRBasic.emat" {
+ BCRMap "{7585CFC0528A6910}Assets/Characters/SW_TK/Data/F66_Cadet_Belt_BCR.edds"
+ NMOMap "{FC82152A974D86E9}Assets/Characters/SW_TK/Data/F66_Cadet_Belt_NMO.edds"
+}

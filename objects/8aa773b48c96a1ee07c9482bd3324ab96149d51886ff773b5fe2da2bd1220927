@@ -1,0 +1,232 @@
+//! Server only: who may have the blade and when. The only place to change if it goes to a role later.
+class SW_BladeRules
+{
+	static bool MayUse(int playerId)
+	{
+		return SW_Permissions.AdminLevel(playerId) >= SW_Permissions.LEVEL_ADMIN;
+	}
+
+	//! On foot, conscious and with empty hands.
+	static bool CanHold(notnull SCR_ChimeraCharacter who)
+	{
+		CharacterControllerComponent controller = who.GetCharacterController();
+		if (!controller || controller.GetLifeState() != ECharacterLifeState.ALIVE || who.GetParent() || who.IsInVehicle())
+			return false;
+
+		BaseWeaponManagerComponent weapons = controller.GetWeaponManagerComponent();
+		return !weapons || !weapons.GetCurrentWeapon();
+	}
+
+	//! Asked every frame, the rights file behind it is read at most once a second.
+	static bool MayKeep(notnull SCR_ChimeraCharacter who)
+	{
+		return CanHold(who) && MayUse(GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(who));
+	}
+}
+
+enum SW_EBladeAction
+{
+	DRAW,
+	POWER,
+	DRILL
+}
+
+modded class SCR_PlayerController
+{
+	protected static const int SW_BLADE_COOLDOWN_MS = 250;
+
+	protected int m_iSW_LastBlade = -SW_BLADE_COOLDOWN_MS;
+
+	//! Client: only asks, the server decides.
+	void SW_UseBlade(SW_EBladeAction action)
+	{
+		Rpc(SW_AskBlade, action);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void SW_AskBlade(int action)
+	{
+		int now = System.GetTickCount();
+		if (now - m_iSW_LastBlade < SW_BLADE_COOLDOWN_MS)
+			return;
+
+		m_iSW_LastBlade = now;
+		SCR_ChimeraCharacter who = SCR_ChimeraCharacter.Cast(GetControlledEntity());
+		if (!who || !SW_BladeRules.MayUse(GetPlayerId()))
+			return;
+
+		if (!SW_BladeRules.CanHold(who))
+		{
+			if (action == SW_EBladeAction.DRAW)
+				Rpc(SW_ShowBladeHint);
+
+			return;
+		}
+
+		SW_EBladeState state = who.SW_GetBlade();
+		if (action == SW_EBladeAction.DRAW)
+		{
+			if (state == SW_EBladeState.NONE)
+				who.SW_SetBlade(SW_EBladeState.HILT);
+			else
+				who.SW_SetBlade(SW_EBladeState.NONE);
+
+			return;
+		}
+
+		if (action == SW_EBladeAction.POWER)
+		{
+			if (state == SW_EBladeState.HILT)
+				who.SW_SetBlade(SW_EBladeState.ON);
+			else if (state == SW_EBladeState.ON)
+				who.SW_SetBlade(SW_EBladeState.HILT);
+
+			return;
+		}
+
+		if (action == SW_EBladeAction.DRILL && state == SW_EBladeState.ON)
+			who.SW_SendBladeDrill();
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void SW_ShowBladeHint()
+	{
+		SCR_ChatPanelManager chat = SCR_ChatPanelManager.GetInstance();
+		if (chat)
+			chat.ShowHelpMessage("Клинок: встаньте на ноги и уберите оружие из рук.");
+	}
+}
+
+modded class SCR_ChimeraCharacter
+{
+	[RplProp(onRplName: "SW_OnBladeChanged"), NonSerialized()]
+	protected int m_iSW_Blade;
+
+	SW_EBladeState SW_GetBlade()
+	{
+		return m_iSW_Blade;
+	}
+
+	//! Server only.
+	void SW_SetBlade(SW_EBladeState state)
+	{
+		if (!Replication.IsServer() || state == m_iSW_Blade)
+			return;
+
+		m_iSW_Blade = state;
+		Replication.BumpMe();
+		SW_OnBladeChanged();
+	}
+
+	protected void SW_OnBladeChanged()
+	{
+		SW_Blade.Refresh(this, m_iSW_Blade);
+	}
+
+	//! Server only.
+	void SW_SendBladeHit(vector point, vector bounce)
+	{
+		Rpc(SW_ShowBladeHit, point, bounce);
+		SW_ShowBladeHit(point, bounce);
+	}
+
+	[RplRpc(RplChannel.Unreliable, RplRcver.Broadcast)]
+	protected void SW_ShowBladeHit(vector point, vector bounce)
+	{
+		SW_Blade blade = SW_Blade.Find(this);
+		if (blade)
+			blade.ShowHit(point, bounce);
+	}
+
+	//! Server only.
+	void SW_SendBladeDrill()
+	{
+		Rpc(SW_ShowBladeDrill);
+		SW_ShowBladeDrill();
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	protected void SW_ShowBladeDrill()
+	{
+		SW_Blade blade = SW_Blade.Find(this);
+		if (blade)
+			blade.StartDrill();
+	}
+}
+
+modded class SCR_CharacterDamageManagerComponent
+{
+	override bool HijackDamageHandling(notnull BaseDamageContext damageContext)
+	{
+		if (Replication.IsServer())
+		{
+			SW_Blade blade = SW_Blade.Find(GetOwner());
+			if (blade && blade.Protect(damageContext))
+				return true;
+		}
+
+		return super.HijackDamageHandling(damageContext);
+	}
+}
+
+//! Keys are in Configs/System/chimeraInputCommon.conf: U, I and F6.
+modded class ArmaReforgerScripted
+{
+	override void OnUpdate(BaseWorld world, float timeslice)
+	{
+		super.OnUpdate(world, timeslice);
+		SW_ReadBladeKeys();
+		SW_Blade.UpdateAll(timeslice);
+	}
+
+	protected void SW_ReadBladeKeys()
+	{
+		SCR_PlayerController player = SCR_PlayerController.Cast(GetPlayerController());
+		InputManager input = GetInputManager();
+		if (!player || !input)
+			return;
+
+		if (input.GetActionTriggered("SW_BladeDraw"))
+			player.SW_UseBlade(SW_EBladeAction.DRAW);
+
+		if (input.GetActionTriggered("SW_BladePower"))
+			player.SW_UseBlade(SW_EBladeAction.POWER);
+
+		if (input.GetActionTriggered("SW_BladeDrill"))
+			player.SW_UseBlade(SW_EBladeAction.DRILL);
+	}
+}
+
+// Intercept hits on worn plates and helmet before vanilla armour converts
+// the shot to a directionless resilience hit or starts hit feedback.
+modded class SCR_ArmorDamageManagerComponent
+{
+	override bool HijackDamageHandling(notnull BaseDamageContext damageContext)
+	{
+		if (Replication.IsServer() && SW_Blade.Count() > 0)
+		{
+			IEntity wearer = GetOwner().GetRootParent();
+			SW_Blade blade = SW_Blade.Find(wearer);
+			if (blade && blade.Protect(damageContext))
+				return true;
+		}
+		return super.HijackDamageHandling(damageContext);
+	}
+}
+
+// Only filter the local damage-blur event for a covered projectile.
+// Do not reset the post-process stack, stamina, blast or earlier wounds.
+modded class SCR_DamageBlurEffect
+{
+	override protected void OnDamage(BaseDamageContext damageContext)
+	{
+		if (damageContext && m_pCharacterEntity && SCR_PlayerController.GetLocalControlledEntity() == m_pCharacterEntity)
+		{
+			SW_Blade blade = SW_Blade.Find(m_pCharacterEntity);
+			vector incoming;
+			if (blade && blade.IsGuardedImpact(damageContext, incoming))
+				return;
+		}
+		super.OnDamage(damageContext);
+	}
+}

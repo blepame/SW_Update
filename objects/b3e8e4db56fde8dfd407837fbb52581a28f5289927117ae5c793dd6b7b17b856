@@ -1,0 +1,203 @@
+//! Designer code: three recorded takes, a random one for every new series of shots.
+//! One take, read once: it is about nine thousand vectors.
+class SW_BladeTake
+{
+ ref array<string> names;
+ ref array<vector> rows,digits,roots,axes;
+}
+class SW_BladePose
+{
+ protected static ref array<ref SW_BladeTake> s_aTakes;
+ protected static void ReadTakes(){
+  if(s_aTakes)return;
+  s_aTakes={};
+  for(int i=1;i<=3;i++){
+   array<string> n;
+   array<vector> r,d,o,a;
+   if(i==1)SW64_Take1.Read(n,r,d,o,a);
+   if(i==2)SW64_Take2.Read(n,r,d,o,a);
+   if(i==3)SW64_Take3.Read(n,r,d,o,a);
+   SW_BladeTake data=new SW_BladeTake();
+   data.names=n;data.rows=r;data.digits=d;data.roots=o;data.axes=a;
+   s_aTakes.Insert(data);
+  }
+ }
+ ref array<vector> rows,roots,axes,digits;
+ ref array<string> names;
+ ref array<TNodeId> ids={};
+ ref array<int> marks={46,76,94,132,150,174,224,246,282,300,318,356,380,414,444,462,502,520,542,576,596,614};
+ int errors,strokes;
+ int current=-1;
+ float age=1,quiet=10,contactTime,restWeight=1;
+ float cursor=0,engagement,speed=60;
+ bool demo;
+ float Ease(float t){
+  t=Math.Clamp(t,0,1);
+  return t*t*(3-2*t);
+ }
+ int take;
+ void Pick(){
+  if(take==0)take=Math.RandomInt(1,4);
+  else take=1+(take-1+Math.RandomInt(1,3))%3;
+  ReadTakes();
+  SW_BladeTake data=s_aTakes[take-1];
+  names=data.names;rows=data.rows;digits=data.digits;roots=data.roots;axes=data.axes;
+ }
+ float Support(float f){
+  if(take==1)return Ease((f-57)/17)*Ease((111-f)/14) + Ease((f-205)/17)*Ease((263-f)/14) + Ease((f-337)/17)*Ease((431-f)/14) + Ease((f-483)/17)*Ease((537-f)/14);
+  if(take==2)return Ease((f-113)/17)*Ease((167-f)/14) + Ease((f-263)/17)*Ease((335-f)/14) + Ease((f-425)/17)*Ease((479-f)/14) + Ease((f-557)/17)*Ease((613-f)/14);
+  if(take==3)return Ease((f-27)/17)*Ease((93-f)/14) + Ease((f-131)/17)*Ease((191-f)/14) + Ease((f-281)/17)*Ease((335-f)/14) + Ease((f-425)/17)*Ease((519-f)/14) + Ease((f-557)/17)*Ease((631-f)/14);
+  return 0;
+ }
+ void Init(Animation rig){
+  Pick();
+  foreach(string n:names){
+   TNodeId id=rig.GetBoneIndex(n);
+   vector m[4];
+   if(!rig.GetBoneLocalMatrix(id,m))errors++;
+   ids.Insert(id);
+  }
+ }
+ void Clear(IEntity actor){
+  if(!actor || !actor.GetAnimation())return;
+  vector unit[4];Math3D.MatrixIdentity4(unit);
+  foreach(TNodeId id:ids)actor.GetAnimation().SetBoneMatrix(actor,id,unit);
+ }
+ void Strike(vector offset,vector side,float interval){
+  if(demo)return;
+  if((quiet>0.48 || interval>0.55) && engagement<0.08){
+   Pick();float best=999;
+   vector focus=Vector(vector.Dot(offset,side),1.24+offset[1],0);
+   foreach(int k,vector direction:axes){
+    if(k==current)continue;
+    vector v=focus-roots[k];v[2]=0;direction[2]=0;
+    float s=Math.Clamp(vector.Dot(v,direction)/Math.Max(0.001,direction.LengthSq()),0.14,0.85);
+    float score=(v-direction*s).Length()+Math.RandomFloat(0,0.075);
+    if(score<best){current=k;best=score;}
+   }
+   cursor=marks[current]-7;
+  }
+  quiet=0;age=0;strokes++;
+  speed=Math.Clamp(14/Math.Max(interval,0.1),55,103);
+  contactTime=7/speed;
+ }
+  void ReadQ(vector v,out float q[4])
+ {
+  q[0]=v[0];q[1]=v[1];q[2]=v[2];q[3]=Math.Sqrt(Math.Max(0,1-v.LengthSq()));
+ }
+
+  void Mix(float a[4],float b[4],float f,out float q[4]){
+  float h=f;
+  if(Math3D.QuatDot(a,b)<0)h=-f;
+  for(int i=0;i<4;i++)q[i]=(1-f)*a[i]+h*b[i];
+  Math3D.QuatNormalize(q);
+ }
+
+  void FloorLimit(Animation rig,vector base[4],float power,inout vector rot[3]){
+  if(power<0.58)return;
+  vector parent[4],grip[4];
+  rig.GetBoneMatrix(rig.GetBoneIndex("RightForeArmTwist"),parent);
+  SW64_Take1.Grip(grip);
+  vector reach=grip[3]+grip[1]*(0.133+0.94*power);
+  vector a=reach.Normalized();
+  vector localDir=rot[0]*a[0]+rot[1]*a[1]+rot[2]*a[2];
+  vector dir=parent[0]*localDir[0]+parent[1]*localDir[1]+parent[2]*localDir[2];
+  vector wrist=base[3].Multiply4(parent);
+  float minSlope=Math.Clamp((0.19-wrist[1])/reach.Length(),-0.95,0.4);
+  if(dir[1]>=minSlope)return;
+  dir[1]=0;
+  if(dir.LengthSq()<0.001)dir="0 0 1";
+  dir=dir.Normalized()*Math.Sqrt(1-minSlope*minSlope);dir[1]=minSlope;
+  vector t=Vector(vector.Dot(parent[0],dir),vector.Dot(parent[1],dir),vector.Dot(parent[2],dir));
+  vector b=Vector(vector.Dot(rot[0],t),vector.Dot(rot[1],t),vector.Dot(rot[2],t));
+  vector axis=a*b;
+  float fix[4];fix[0]=axis[0];fix[1]=axis[1];fix[2]=axis[2];fix[3]=1+vector.Dot(a,b);
+  Math3D.QuatNormalize(fix);
+  vector adjust[3],result[3];Math3D.QuatToMatrix(fix,adjust);Math3D.MatrixMultiply3(rot,adjust,result);
+  rot[0]=result[0];rot[1]=result[1];rot[2]=result[2];
+ }
+
+ //! \param[in] still standing on the spot, not crouched. Found from the real movement: other players have no speed in their controller.
+ void Apply(IEntity owner,float dt,bool still,float power){
+  Animation rig=owner.GetAnimation();
+  float stand=1;
+  if(!still)stand=0;
+  restWeight+=Math.Clamp(stand-restWeight,-dt*6,dt*5);
+  float planted=Ease(restWeight);
+  quiet+=dt;age+=dt;
+  if(!demo){
+   float goalWeight=0;
+   if(quiet<0.22 && power>0.01)goalWeight=1;
+   engagement+=Math.Clamp(goalWeight-engagement,-dt*3.65,dt*11);
+   if(engagement>0){
+    cursor+=dt*speed;
+    if(cursor>641)cursor=26+cursor-641;
+   }
+  }
+  float attack=Ease(engagement);
+  float two=Support(cursor);
+  float framePos=Math.Clamp(cursor*0.5,0,331.999);
+  int row=Math.Floor(framePos);
+  float frac=framePos-row;
+  int start=(row+2)*27;
+  vector unit[4];Math3D.MatrixIdentity4(unit);
+  foreach(int i,TNodeId id:ids){
+   bool relative=i<14;
+   bool left=(i>=20 && i<26) || i>=46;
+   bool finger=i>=26;
+   vector mat[4],cur[3],rot[3],base[4];
+   float q[4],a[4],b[4],live[4],target[4];
+   if((relative && attack==0) || (left && (two<=0 || attack==0))){
+    if(!rig.SetBoneMatrix(owner,id,unit))errors++;
+    continue;
+   }
+   if(!rig.GetBoneLocalMatrix(id,base)){errors++;continue;}
+   cur[0]=base[0];cur[1]=base[1];cur[2]=base[2];
+   mat[3]=vector.Zero;
+   if(finger)ReadQ(digits[i-26],target);
+   else{
+    ReadQ(rows[start+i],a);ReadQ(rows[start+i+27],b);
+    Mix(a,b,frac,target);
+   }
+   if(relative){
+    float amount=attack;
+    if(i<7)amount*=planted;
+    else amount*=0.62+0.38*planted;
+    ReadQ(vector.Zero,live);
+    Mix(live,target,amount,q);
+    if(i==0)mat[3]=(rows[start+26]+(rows[start+53]-rows[start+26])*frac)*amount;
+    Math3D.QuatToMatrix(q,rot);
+    mat[0]=rot[0];mat[1]=rot[1];mat[2]=rot[2];
+   }else{
+    Math3D.MatrixToQuat(cur,live);
+    if(left)Mix(live,target,attack*two,q);
+    else if(finger)Math3D.QuatCopy(target,q);
+    else{
+     // Ignition never changes carry. Upper body keeps its locomotion layer.
+     float carry[4],idle[4],run[4];
+     ReadQ(rows[i],idle);ReadQ(rows[27+i],run);
+     Mix(run,idle,planted,carry);
+     Mix(carry,target,attack,q);
+    }
+    Math3D.QuatToMatrix(q,rot);
+    if(i==19)FloorLimit(rig,base,1.0,rot);
+    vector add[3];Math3D.MatrixInvMultiply3(cur,rot,add);
+    mat[0]=add[0];mat[1]=add[1];mat[2]=add[2];
+   }
+   if(!rig.SetBoneMatrix(owner,id,mat))errors++;
+  }
+ }
+
+ bool InitOwner(IEntity actor){
+  if(!actor || !actor.GetAnimation()) return false;
+  Init(actor.GetAnimation());
+  return errors==0;
+ }
+ void Relax(){demo=false;engagement=0;quiet=10;current=-1;}
+ bool IsEngaged(){return engagement>0.08;}
+ void Play(float frame){
+  demo=true;cursor=Math.Clamp(frame,0,664);
+  engagement=Math.Clamp(Math.Min(frame/22,(664-frame)/22),0,1);
+ }
+ vector GuardPoint(int i,float distance){return roots[i]+axes[i]*distance;}
+}

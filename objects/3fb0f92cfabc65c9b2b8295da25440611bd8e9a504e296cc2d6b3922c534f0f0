@@ -1,0 +1,4 @@
+MatPBRBasic : "{5CDDE2709BA9A5EE}Assets/_BaseMaterials/Characters_MatPBRBasic.emat" {
+ BCRMap "{E6018A95A17B70E7}Assets/Characters/SW_TK/Data/F66_Medic_Pauldron_BCR.edds"
+ NMOMap "{F1AB0C102DF7D6CE}Assets/Characters/SW_TK/Data/F66_Medic_Pauldron_NMO.edds"
+}

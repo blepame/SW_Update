@@ -1,0 +1,25 @@
+GenericEntity : "{DAAFD15478BDE1C3}Prefabs/Characters/Footwear/CombatBoots_US_01.et" {
+ ID "51A4D7EC51788198"
+ components {
+  InventoryItemComponent "{5244C46AD695742D}" {
+   Attributes SCR_ItemAttributeCollection "{52C8D60112379774}" {
+    ItemDisplayName UIInfo "{52C8D6011199206B}" {
+     Name "Ботинки инженера"
+     Description "Комплект брони имперского штурмовика"
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{56EE962D7EEA431E}" {
+      PreviewModel "{FD49DA30D4017B0A}Assets/Characters/SW_TK/Suit/SW_TK_Engineer_Boots_01_item.xob"
+     }
+    }
+   }
+  }
+  MeshObject "{5244C34DEE7DBFB4}" {
+   Object "{FD49DA30D4017B0A}Assets/Characters/SW_TK/Suit/SW_TK_Engineer_Boots_01_item.xob"
+  }
+  BaseLoadoutClothComponent "{5244C34DEE7DBFB2}" {
+   WornModel "{8204B9FEE219569D}Assets/Characters/SW_TK/Suit/SW_TK_Engineer_Boots_01.xob"
+   ItemModel "{FD49DA30D4017B0A}Assets/Characters/SW_TK/Suit/SW_TK_Engineer_Boots_01_item.xob"
+  }
+ }
+}

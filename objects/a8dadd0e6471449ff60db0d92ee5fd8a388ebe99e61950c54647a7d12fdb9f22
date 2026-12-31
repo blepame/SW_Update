@@ -1,0 +1,28 @@
+GameEntity : "{164E9CC16035195E}Prefabs/Characters/Core/Handwear_Base.et" {
+ ID "5DF2774398EBD275"
+ components {
+  InventoryItemComponent "{5E38A40D482770CE}" {
+   Attributes SCR_ItemAttributeCollection "{5E38A40D4BC49A36}" {
+    ItemDisplayName UIInfo "{5E38A40D4C298215}" {
+     Name "Оранжевый наплечник"
+     Description "Надевается поверх брони штурмовика"
+    }
+    ItemPhysAttributes ItemPhysicalAttributes "{5E38A40D5D87A2D3}" {
+     Weight 0.5
+     ItemDimensions 20 20 10
+     ItemVolume 1000
+    }
+    m_Size SLOT_2x2
+   }
+  }
+  MeshObject "{5DF2774268A6E46B}" {
+   Object "{C6FA5EA10BCD211F}Assets/Characters/SW_TK/Kit11/TK11_PadOrange_item.xob"
+  }
+  BaseLoadoutClothComponent "{5DF2774268A6E4AA}" {
+   AreaType SW_LoadoutShoulderArea "{5A11C0DE00000165}" {
+   }
+   WornModel "{C6FA5EA10BCD211D}Assets/Characters/SW_TK/Kit11/TK11_PadOrange.xob"
+   ItemModel "{C6FA5EA10BCD211F}Assets/Characters/SW_TK/Kit11/TK11_PadOrange_item.xob"
+  }
+ }
+}

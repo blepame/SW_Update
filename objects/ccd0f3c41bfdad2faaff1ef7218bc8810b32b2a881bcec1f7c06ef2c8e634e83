@@ -1,0 +1,25 @@
+GenericEntity : "{DAAFD15478BDE1C3}Prefabs/Characters/Footwear/CombatBoots_US_01.et" {
+ ID "51A4D7EC51788198"
+ components {
+  InventoryItemComponent "{5244C46AD695742D}" {
+   Attributes SCR_ItemAttributeCollection "{52C8D60112379774}" {
+    ItemDisplayName UIInfo "{52C8D6011199206B}" {
+     Name "Сапоги пилота"
+     Description "Лётный комбинезон имперского пилота"
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{56EE962D7EEA431E}" {
+      PreviewModel "{C6FA5EA10BCD2110}Assets/Characters/TKPilot/TK11_PilotBoots_item.xob"
+     }
+    }
+   }
+  }
+  MeshObject "{5244C34DEE7DBFB4}" {
+   Object "{C6FA5EA10BCD2110}Assets/Characters/TKPilot/TK11_PilotBoots_item.xob"
+  }
+  BaseLoadoutClothComponent "{5244C34DEE7DBFB2}" {
+   WornModel "{C6FA5EA10BCD210E}Assets/Characters/TKPilot/TK11_PilotBoots.xob"
+   ItemModel "{C6FA5EA10BCD2110}Assets/Characters/TKPilot/TK11_PilotBoots_item.xob"
+  }
+ }
+}

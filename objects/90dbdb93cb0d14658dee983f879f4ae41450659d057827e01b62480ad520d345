@@ -1,0 +1,57 @@
+MetaFileClass {
+ Name "{0F55836C16FBD7A5}Assets/Characters/SW_TK/Medic/SW_Helmet_TK_Medic_01.xob"
+ Configurations {
+  FBXResourceClass PC {
+   ExportSkinning 1
+   MaterialAssigns {
+    MaterialAssignClass "{4E9C6603A3366750}" {
+     SourceMaterial "F66_Medic_Helmet"
+     AssignedMaterial "{7AD28D3BEA15EE78}Assets/Characters/SW_TK/Data/F66_Medic_Helmet.emat"
+    }
+    MaterialAssignClass "{EDF130FC7481FDD2}" {
+     SourceMaterial "TK55_FP_BaseKnit"
+     AssignedMaterial "{DB550AA003001062}Assets/Characters/SW_TK/Data/TK55_FP_BaseKnit.emat"
+    }
+   }
+   MeshParams {
+    MeshParam SW_Helmet_TK_Medic_01 {
+    }
+   }
+   GeometryParams {
+    GeometryParam UTM_SW_Helmet_TK_Medic_01 {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{CF50027087BA3402}Common/Materials/Game/PersonalProtection/hard_aramid_7.3mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+   }
+   Common TXOCommonClass "{6B36DABAB50C829D}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.1.2"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{6B36DABAB50C826F}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{6B36DABAB50C8235}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{6B36DABAB50C83D1}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{6B36DABAB50C83CC}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{6B36DABAB50C83EE}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

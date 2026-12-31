@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{3EB5A672F5516EA6}Assets/Characters/SW_TK/Data/F66_Trooper_Orange.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

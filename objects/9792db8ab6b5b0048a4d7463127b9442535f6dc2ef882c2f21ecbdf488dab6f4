@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{F19F6F94CCE04BDD}Assets/Characters/SW_TK/Data/F66_Medic_Pants.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -1,0 +1,4 @@
+MatPBRBasic : "{5CDDE2709BA9A5EE}Assets/_BaseMaterials/Characters_MatPBRBasic.emat" {
+ BCRMap "{D21535E3896C979A}Assets/Characters/SW_TK/Data/F66_Medic_Gloves_BCR.edds"
+ NMOMap "{63BCCD9148C1DDEC}Assets/Characters/SW_TK/Data/F66_Medic_Gloves_NMO.edds"
+}

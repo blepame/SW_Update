@@ -1,0 +1,35 @@
+GameEntity : "{604BB72BE8E023C2}Prefabs/Characters/Uniforms/Pants_US_BDU.et" {
+ ID "521AC0404EA16568"
+ components {
+  SCR_UniversalInventoryStorageComponent "{5222CB01D5B9A306}" {
+   Attributes SCR_ItemAttributeCollection "{5222CB01245CDF32}" {
+    ItemDisplayName UIInfo "{5222CB0109A04AB2}" {
+     Name "Комбинезон командира пилотов"
+     Description "Лётный комбинезон имперского пилота"
+    }
+    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
+     Weight 3
+     ItemVolume 4000
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{555292467DA11B7C}" {
+      PreviewModel "{E3AB649DF180E557}Assets/Characters/TKPilot/TK66_FlightSuit.xob"
+     }
+    }
+   }
+   MaxCumulativeVolume 6000
+   MaxItemSize 30 30 30
+   m_fMaxWeight 27
+  }
+  MeshObject "{5104869D194C6262}" {
+   Object "{43BC669715E6E768}Assets/Characters/TKPilot/TK66_FlightSuit_item.xob"
+  }
+  BaseLoadoutClothComponent "{5104869D194C627A}" {
+   WornModel "{E3AB649DF180E557}Assets/Characters/TKPilot/TK66_FlightSuit.xob"
+   OverrideMeshesToHide {
+    "Buttocks" "Thigh_L" "Thigh_R" "Leg_L" "Leg_R" "Groin" "Calf_L" "Calf_R" "CalfLower_L" "CalfLower_R" "Torso" "Arm_L" "Arm_R" "ArmUpper_L" "ArmUpper_R"
+   }
+   ItemModel "{43BC669715E6E768}Assets/Characters/TKPilot/TK66_FlightSuit_item.xob"
+  }
+ }
+}

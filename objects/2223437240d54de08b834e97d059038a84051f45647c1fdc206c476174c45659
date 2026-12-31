@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{1E2EEABA51FDA4C5}Assets/Characters/SW_TK/Data/F66_Medic_Gloves.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

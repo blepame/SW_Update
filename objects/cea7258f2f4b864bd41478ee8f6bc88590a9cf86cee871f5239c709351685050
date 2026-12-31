@@ -1,0 +1,27 @@
+SCR_LoadoutManager : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
+ ID "56B2B47708C4F23A"
+ m_aPlayerLoadouts {
+  SCR_FactionPlayerLoadout "{B88C6F34A8B7C9B7}" : "{19A0B301B325491C}Configs/Loadouts/IMP/SW_Loadout_IMP_PilotCommander.conf" {
+  }
+  SCR_FactionPlayerLoadout "{5A11C0DE00000185}" : "{5A11C0DE00000184}Configs/Loadouts/IMP/SW_Loadout_IMP_Pilot.conf" {
+  }
+  SCR_FactionPlayerLoadout "{5A11C0DE0000017E}" : "{5A11C0DE0000017D}Configs/Loadouts/IMP/SW_Loadout_IMP_Engineer.conf" {
+  }
+  SCR_FactionPlayerLoadout "{5A11C0DE00000177}" : "{5A11C0DE00000176}Configs/Loadouts/IMP/SW_Loadout_IMP_LogisticsCommander.conf" {
+  }
+  SCR_FactionPlayerLoadout "{5A11C0DE0000015A}" : "{5A11C0DE00000159}Configs/Loadouts/IMP/SW_Loadout_IMP_StormCommander.conf" {
+  }
+  SCR_FactionPlayerLoadout "{5A11C0DE00000112}" : "{5A11C0DE00000103}Configs/Loadouts/IMP/SW_Loadout_IMP_Heavy.conf" {
+  }
+  SCR_FactionPlayerLoadout "{5A11C0DE00000085}" : "{5A11C0DE00000083}Configs/Loadouts/IMP/SW_Loadout_IMP_SpecTrooper.conf" {
+  }
+  SCR_FactionPlayerLoadout "{5A11C0DE00000086}" : "{5A11C0DE00000084}Configs/Loadouts/IMP/SW_Loadout_IMP_SpecMedic.conf" {
+  }
+  SCR_FactionPlayerLoadout "{5A11C0DE00000032}" : "{5A11C0DE00000031}Configs/Loadouts/IMP/SW_Loadout_IMP_Cadet.conf" {
+  }
+  SCR_FactionPlayerLoadout "{5A11C0DE00000022}" : "{5A11C0DE00000021}Configs/Loadouts/IMP/SW_Loadout_IMP_Medic.conf" {
+  }
+  SCR_FactionPlayerLoadout "{5A11C0DE00000011}" : "{5A11C0DE00000003}Configs/Loadouts/IMP/SW_Loadout_IMP_Rifleman.conf" {
+  }
+ }
+}

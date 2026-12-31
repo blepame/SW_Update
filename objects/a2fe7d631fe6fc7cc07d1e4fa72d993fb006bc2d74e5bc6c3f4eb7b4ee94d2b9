@@ -1,0 +1,4 @@
+MatPBRBasic : "{5CDDE2709BA9A5EE}Assets/_BaseMaterials/Characters_MatPBRBasic.emat" {
+ BCRMap "{7D2D47B3D24BA5F3}Assets/Characters/SW_TK/Data/F66_Engineer_Jacket_BCR.edds"
+ NMOMap "{F55014F483007AB0}Assets/Characters/SW_TK/Data/F66_Engineer_Jacket_NMO.edds"
+}

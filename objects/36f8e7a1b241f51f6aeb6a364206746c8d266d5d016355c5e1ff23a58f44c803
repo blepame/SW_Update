@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{ECC67031DDB3C004}Assets/Characters/TKPilot/Data/F66_Pilot_Boots.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

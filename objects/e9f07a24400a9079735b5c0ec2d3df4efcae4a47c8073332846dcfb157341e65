@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{02CEDBF524B744EE}Assets/Characters/TKPilot/Data/F66_CMD_LifeSupport.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

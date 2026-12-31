@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{19A0B301B325491C}Configs/Loadouts/IMP/SW_Loadout_IMP_PilotCommander.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass PS5 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+ }
+}

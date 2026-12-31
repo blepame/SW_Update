@@ -1,0 +1,5 @@
+SCR_FactionPlayerLoadout : "{CD2D7DE9699701DB}Configs/Loadouts/US/Regular/Loadout_US_Base.conf" {
+ m_sLoadoutName "Pilot Commander"
+ m_sLoadoutResource "{B688BD9A4A6F8919}Prefabs/Characters/IMP/SW_Character_IMP_PilotCommander.et"
+ m_sAffiliatedFaction "SW_IMP"
+}

@@ -1,0 +1,11 @@
+MatPBRBasic : "{5CDDE2709BA9A5EE}Assets/_BaseMaterials/Characters_MatPBRBasic.emat" {
+ BCRMap "{82C3D9AC589F5A4C}Assets/Characters/SW_TK/Data/F66_Engineer_Helmet_BCR.edds"
+ NMOMap "{3D63E4550F34D351}Assets/Characters/SW_TK/Data/F66_Engineer_Helmet_NMO.edds"
+ AllowUserAlphaBias 1
+ DisableUserAphaInShadow 1
+ OpacityMap "{DB550AA003001060}Assets/Characters/SW_TK/Data/TK55_Clip_A.edds"
+ Refs {
+  "AlphaTest"
+  "SCR_ChimeraCharacter.m_fFaceAlphaTest"
+ }
+}
